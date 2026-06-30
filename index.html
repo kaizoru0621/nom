@@ -1,0 +1,2321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Document</title>
+  </head>
+  <body>
+    <!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FORGE — Хүч бүтээх студий. FORGE-д бүтээгдсэн.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Barlow+Condensed:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/lucide-static@latest/font/lucide.css">
+
+<style>
+  :root {
+    --bg: #050505;
+    --bg-2: #0a0a0a;
+    --bg-3: #121212;
+    --bg-4: #1a1a1a;
+    --fg: #f5f5f5;
+    --fg-2: #c8c8c8;
+    --muted: #707070;
+    --muted-2: #4a4a4a;
+    --accent: #FF4D00;
+    --accent-2: #FF7A33;
+    --silver: #C8C9CE;
+    --silver-dark: #6E7178;
+    --border: #1f1f1f;
+    --border-2: #2a2a2a;
+  }
+
+  * { -webkit-font-smoothing: antialiased; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+  }
+
+  /* Texture */
+  .grain::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    pointer-events: none;
+    opacity: 0.04;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .display { font-family: 'Anton', sans-serif; letter-spacing: -0.02em; line-height: 0.88; }
+  .cond { font-family: 'Barlow Condensed', sans-serif; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  .bg-grid {
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 60px 60px;
+  }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border-2); }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  ::selection { background: var(--accent); color: #000; }
+
+  .btn-primary {
+    background: var(--accent);
+    color: #000;
+    transition: all 0.2s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-primary:hover {
+    background: var(--accent-2);
+    box-shadow: 0 0 30px rgba(255,77,0,0.4);
+    transform: translateY(-1px);
+  }
+  .btn-ghost {
+    border: 1px solid var(--border-2);
+    background: transparent;
+    color: var(--fg);
+    transition: all 0.2s ease;
+  }
+  .btn-ghost:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .img-bw { filter: grayscale(100%) contrast(1.15) brightness(0.85); }
+  .img-bw-strong { filter: grayscale(100%) contrast(1.4) brightness(0.7); }
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  .marquee-track {
+    animation: marquee 40s linear infinite;
+    width: max-content;
+  }
+
+  .glow-orange {
+    box-shadow: 0 0 80px rgba(255,77,0,0.15), inset 0 0 40px rgba(255,77,0,0.05);
+  }
+
+  .card-hover { transition: all 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .card-hover:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card-hover:hover .card-arrow {
+    color: var(--accent);
+    transform: translate(4px, -4px);
+  }
+
+  .stat-num { font-variant-numeric: tabular-nums; }
+
+  .coach-card .coach-img { transition: all 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+  .coach-card:hover .coach-img { filter: grayscale(0%) contrast(1.1) brightness(1); }
+
+  .dash-nav-item {
+    transition: all 0.15s ease;
+    border-left: 2px solid transparent;
+  }
+  .dash-nav-item:hover {
+    background: rgba(255,255,255,0.02);
+    color: var(--fg);
+  }
+  .dash-nav-item.active {
+    background: rgba(255,77,0,0.08);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .xp-bar {
+    background: linear-gradient(90deg, var(--accent) 0%, var(--accent-2) 100%);
+    box-shadow: 0 0 20px rgba(255,77,0,0.5);
+    transition: width 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .exercise-item { transition: all 0.2s ease; }
+  .exercise-item.done { opacity: 0.5; }
+  .exercise-item.done .ex-name {
+    text-decoration: line-through;
+    text-decoration-color: var(--accent);
+  }
+
+  .check-box { transition: all 0.2s ease; }
+  .check-box.checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .check-box.checked svg { opacity: 1; }
+
+  @keyframes pulse-glow {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(255,77,0,0.4); }
+    50% { box-shadow: 0 0 0 12px rgba(255,77,0,0); }
+  }
+  .level-pulse { animation: pulse-glow 2s infinite; }
+
+  .habit-cell { transition: all 0.15s ease; cursor: pointer; }
+  .habit-cell:hover { border-color: var(--accent); }
+  .habit-cell.done {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s ease, transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .reveal.visible {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  .ulink { position: relative; display: inline-block; }
+  .ulink::after {
+    content: '';
+    position: absolute;
+    left: 0; right: 0; bottom: -2px;
+    height: 1px;
+    background: currentColor;
+    transform: scaleX(0.3);
+    transform-origin: left;
+    transition: transform 0.3s ease;
+  }
+  .ulink:hover::after { transform: scaleX(1); }
+
+  .toast {
+    transform: translateY(20px);
+    opacity: 0;
+    transition: all 0.3s ease;
+  }
+  .toast.show {
+    transform: translateY(0);
+    opacity: 1;
+  }
+
+  .bar-fill { transition: height 1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+  .ach-card { transition: all 0.2s ease; }
+  .ach-card.locked {
+    opacity: 0.35;
+    filter: grayscale(100%);
+  }
+  .ach-card.unlocked:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+
+  input[type="range"].age-slider {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border-2);
+    outline: none;
+  }
+  input[type="range"].age-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 20px;
+    height: 20px;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--bg);
+    box-shadow: 0 0 10px rgba(255,77,0,0.5);
+  }
+  input[type="range"].age-slider::-moz-range-thumb {
+    width: 14px;
+    height: 14px;
+    background: var(--accent);
+    cursor: pointer;
+    border: 3px solid var(--bg);
+  }
+
+  .accent-glow { text-shadow: 0 0 30px rgba(255,77,0,0.3); }
+
+  .section-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+  }
+
+  .mosaic-img { transition: all 0.4s ease; }
+  .mosaic-img:hover {
+    filter: grayscale(0%) contrast(1) brightness(1);
+    transform: scale(1.02);
+  }
+
+  .toggle {
+    width: 36px;
+    height: 20px;
+    background: var(--border-2);
+    border-radius: 10px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s ease;
+  }
+  .toggle.on { background: var(--accent); }
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 2px;
+    left: 2px;
+    width: 16px;
+    height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+  .toggle.on::after { transform: translateX(16px); }
+</style>
+</head>
+<body class="grain">
+
+<!-- ЦЭС -->
+<nav class="fixed top-0 left-0 right-0 z-50 border-b border-[var(--border)] bg-black/80 backdrop-blur-md">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10 h-16 flex items-center justify-between">
+    <div class="flex items-center gap-10">
+      <a href="#" class="display text-2xl tracking-tight flex items-center gap-1">
+        FORGE<span class="text-[var(--accent)]">.</span>
+      </a>
+      <div class="hidden lg:flex items-center gap-7 cond text-sm uppercase tracking-wider font-medium text-[var(--fg-2)]">
+        <a href="#manifesto" class="hover:text-white transition">Манифест</a>
+        <a href="#curriculum" class="hover:text-white transition">Хөтөлбөр</a>
+        <a href="#coaches" class="hover:text-white transition">Дасгалжуулагчид</a>
+        <a href="#stories" class="hover:text-white transition">Түүхүүд</a>
+        <a href="#dashboard" class="hover:text-white transition">Гишүүний App</a>
+        <a href="#membership" class="hover:text-white transition">Гишүүнчлэл</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-3">
+      <div class="hidden md:flex items-center gap-2 text-xs mono text-[var(--muted)]">
+        <span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)] animate-pulse"></span>
+        УБ / СУХБААТАР — НЭЭЛТТЭЙ 06:00–23:00
+      </div>
+      <a href="#trial" class="btn-primary px-5 py-2.5 text-xs cond font-bold uppercase tracking-widest">
+        Үнэгүй хичээл
+      </a>
+    </div>
+  </div>
+</nav>
+
+<!-- ГОЛ ХЭСЭГ -->
+<section id="hero" class="relative pt-28 pb-12 lg:pt-36 lg:pb-16 overflow-hidden">
+  <div class="absolute inset-0 bg-grid opacity-60"></div>
+  <div class="absolute top-0 right-0 w-[600px] h-[600px] rounded-full bg-[var(--accent)] opacity-[0.06] blur-[120px]"></div>
+  <div class="absolute bottom-0 left-1/4 w-[400px] h-[400px] rounded-full bg-[var(--silver)] opacity-[0.03] blur-[100px]"></div>
+
+  <div class="relative max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="flex items-center justify-between mb-8 text-xs mono text-[var(--muted)]">
+      <div class="flex items-center gap-4">
+        <span>[ 01 / FORGE ]</span>
+        <span class="hidden md:inline">— ХҮЧНИЙ СТУДИ 2018 ОНД БАЙГУУЛСАН</span>
+      </div>
+      <div class="hidden md:flex items-center gap-4">
+        <span>УЛААНБААТАР</span>
+        <span>·</span>
+        <span>СЕУЛ</span>
+        <span>·</span>
+        <span>БЕРЛИН</span>
+      </div>
+    </div>
+
+    <div class="grid grid-cols-12 gap-6 lg:gap-8">
+      <div class="col-span-12 lg:col-span-7">
+        <h1 class="display text-[18vw] lg:text-[11rem] xl:text-[13rem] leading-[0.85] tracking-tight">
+          FORGE-Д<br>
+          БҮТЭЭГДЭВ<span class="text-[var(--accent)] accent-glow">.</span>
+        </h1>
+        <div class="mt-6 max-w-xl">
+          <p class="cond text-lg lg:text-xl text-[var(--fg-2)] leading-snug">
+            Тол байхгүй. Селфи байхгүй. Орогдол байхгүй. Зөвхөн гэрчилгээтэй дасгалжуулагчид, тооцоолсон ачаа, таныг давталтад хөтлөх бүлгэм. Энд хүч давталт бүрээр, хичээл бүрээр, жил бүр бүтээгддэг.
+          </p>
+        </div>
+
+        <div class="mt-8 flex flex-wrap items-center gap-4">
+          <a href="#trial" class="btn-primary px-7 py-4 cond text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+            Үнэгүй хичээл захиалах
+            <i class="lucide lucide-arrow-right text-base"></i>
+          </a>
+          <a href="#curriculum" class="btn-ghost px-7 py-4 cond text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+            <i class="lucide lucide-play"></i>
+            Бичлэг үзэх — 02:14
+          </a>
+        </div>
+      </div>
+
+      <div class="col-span-12 lg:col-span-5">
+        <div class="grid grid-cols-3 grid-rows-3 gap-2 h-[420px] lg:h-[560px]">
+          <div class="col-span-2 row-span-2 overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/forge-coach-1/800/800.jpg" class="mosaic-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч">
+          </div>
+          <div class="overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/forge-coach-2/400/400.jpg" class="mosaic-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч">
+          </div>
+          <div class="overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/forge-coach-3/400/400.jpg" class="mosaic-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч">
+          </div>
+          <div class="overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/forge-coach-4/400/400.jpg" class="mosaic-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч">
+          </div>
+          <div class="overflow-hidden bg-[var(--accent)] flex items-center justify-center">
+            <div class="text-center p-3">
+              <div class="display text-3xl text-black">12</div>
+              <div class="cond text-[10px] uppercase tracking-widest text-black/80 font-bold">Шилдэг дасгалжуулагч</div>
+            </div>
+          </div>
+          <div class="col-span-2 overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/forge-coach-5/800/400.jpg" class="mosaic-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч">
+          </div>
+        </div>
+        <div class="mt-3 flex items-center justify-between text-xs mono text-[var(--muted)]">
+          <span>FORGE ДАСГАЛЖУУЛАГЧИД — 2025 ОНЫ БҮРЭЛДЭХҮҮН</span>
+          <span class="ulink cursor-pointer">Бүгдийг үзэх →</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-16 lg:mt-20 border-t border-b border-[var(--border)] py-6">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+        <div>
+          <div class="display text-5xl lg:text-6xl stat-num" data-target="487">0</div>
+          <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mt-1">Идэвхтэй гишүүд</div>
+        </div>
+        <div>
+          <div class="display text-5xl lg:text-6xl stat-num" data-target="12450">0</div>
+          <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mt-1">Бүртгэгдсэн хичээл / 2024</div>
+        </div>
+        <div>
+          <div class="display text-5xl lg:text-6xl stat-num" data-target="38">0</div>
+          <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mt-1">Дундаж гишүүний түвшин</div>
+        </div>
+        <div>
+          <div class="display text-5xl lg:text-6xl flex items-baseline gap-1">
+            <span class="stat-num" data-target="96">0</span><span class="text-2xl text-[var(--accent)]">%</span>
+          </div>
+          <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mt-1">90 хоног хадгалах хувь</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГҮЙЛГЭХ БИЧВЭР -->
+<section class="border-b border-[var(--border)] py-5 overflow-hidden bg-[var(--bg-2)]">
+  <div class="marquee-track flex items-center gap-12 whitespace-nowrap">
+    <span class="display text-3xl text-[var(--fg)]">ХҮЧ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">САХИЛГА</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--fg)]">ГИПЕРТРОФИ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">НЙТЭГДЭЛ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--fg)]">FORGE АРГА</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">ОРОГДЛОЛГҮЙ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--fg)]">ХҮЧ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">САХИЛГА</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--fg)]">ГИПЕРТРОФИ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">НЙТЭГДЭЛ</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--fg)]">FORGE АРГА</span>
+    <span class="text-[var(--accent)]">◆</span>
+    <span class="display text-3xl text-[var(--muted)]">ОРОГДЛОЛГҮЙ</span>
+    <span class="text-[var(--accent)]">◆</span>
+  </div>
+</section>
+
+<!-- МАНИФЕСТ -->
+<section id="manifesto" class="relative py-20 lg:py-32 border-b border-[var(--border)]">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="grid grid-cols-12 gap-8">
+      <div class="col-span-12 lg:col-span-3">
+        <div class="section-num mb-4">[ 02 / МАНИФЕСТ ]</div>
+        <div class="cond text-sm uppercase tracking-widest text-[var(--muted)]">FORGE ЁС ЗҮЙ</div>
+      </div>
+      <div class="col-span-12 lg:col-span-9">
+        <h2 class="display text-5xl lg:text-7xl leading-[0.95] mb-8 reveal">
+          Бид гишүүнчлэл <span class="text-[var(--muted)]">зардаггүй.</span><br>
+          Бид тамирчдыг <span class="text-[var(--accent)]">бүтээдэг.</span>
+        </h2>
+        <div class="grid md:grid-cols-2 gap-8 text-[var(--fg-2)] cond text-lg leading-relaxed">
+          <p>
+            FORGE-ийн каждое давталт бүртгэгдсэн. Ачаа тээш таны 1RM-д тохируулсан. Хөтөлбөр бүр шинжлэх ухаанчлалтай хүчний судалгаан дээр тулгуурлан бүтээгдсэн — Instagram-ийн тренд биш. Манай дасгалжуулагчид NSCA-CSCS, Precision Nutrition L2, FRC Mobility гэрчилгээтэй. Бид таны ахицыг 14 үзүүлэлтээр хянадаг, 4 долоо хоног бүр хөтөлбөрөө шинэчилдэг бөгөөд эхний өдрөөс тавьсан стандартад таныг хариуцлагатай байлгадаг.
+          </p>
+          <p>
+            Та ганцаараа орно, гэхдээ бүлгэмтэйгээ дасгал хийнэ. Гишүүд 16-аас 64 насны, үндэсний шигшээ бөхчүүдээс анхны өргөгчдөө хүртэл. Тэднийг нэгтгэдэг зүйл бол хэвээрээ орхихгүй байх явдал юм. Forge бол ирээдүйн өөрийнхөө хэрэг гэрээ — ирж, ажлаа хийж, маргаашгүй бол. Гурван жилийн дараа та өөртөө баярлах эсвэл яагаад байгаагүйгээ тайлбарлах болно.
+          </p>
+        </div>
+
+        <div class="mt-12 grid grid-cols-2 md:grid-cols-4 gap-px bg-[var(--border)]">
+          <div class="bg-[var(--bg)] p-5">
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">01 — Арга</div>
+            <div class="cond text-sm text-[var(--fg-2)]">12 долоо хоногийн хуваарь. Аажмаар ачаалал нэмэгдүүлэх. RPE дээр тулгуурлан өөрөө зохицуулдаг.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5">
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">02 — Дасгалжуулалт</div>
+            <div class="cond text-sm text-[var(--fg-2)]">1:4 дасгалжуулагч-тамирчны харьцаа. Багц бүрд хяналт тавьдаг. Хөдөлгөөнийг шууд засдаг.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5">
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">03 — Мэдээлэл</div>
+            <div class="cond text-sm text-[var(--fg-2)]">14 хянагдсан үзүүлэлт. 7 хоног бүрийн тойм. Сар бүрийн InBody сканнер.</div>
+          </div>
+          <div class="bg-[var(--bg)] p-5">
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">04 — Бүлгэм</div>
+            <div class="cond text-sm text-[var(--fg-2)]">Зөвхөн гишүүдэд зориулсан арга хэмжээ. Ням гарын нээлттэй мат. Жилийн Forge тоглоом.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ХӨТӨЛБӨР -->
+<section id="curriculum" class="relative py-20 lg:py-28 border-b border-[var(--border)]">
+  <div class="absolute top-1/2 right-0 w-[500px] h-[500px] rounded-full bg-[var(--accent)] opacity-[0.04] blur-[120px]"></div>
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10 relative">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <div>
+        <div class="section-num mb-3">[ 03 / ХӨТӨЛБӨР ]</div>
+        <h2 class="display text-5xl lg:text-7xl">ӨӨРИЙН ЗАМАА СОНГО.</h2>
+      </div>
+      <p class="cond text-base text-[var(--fg-2)] max-w-md">
+        Гурван зам. Нэг арга зүй. Хөтөлбөр бүр таны нас, дасгалын нас, сэргэх чадварт автоматаар тохирогддог — эхний үнэлгээний дараа оноогдоно.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--border)]">
+      <!-- ГИПЕРТРОФИ -->
+      <div class="bg-[var(--bg)] p-7 card-hover border-l-2 border-transparent">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">ЗАМ 01</div>
+            <h3 class="display text-4xl">ГИПЕРТРОФИ</h3>
+            <div class="cond text-sm text-[var(--muted)] mt-1">— Булчингийн өсөлт / Б mass бүтээх</div>
+          </div>
+          <i class="lucide lucide-arrow-up-right text-2xl text-[var(--muted)] card-arrow transition"></i>
+        </div>
+        <div class="aspect-[4/3] overflow-hidden bg-[var(--bg-3)] mb-5">
+          <img src="https://picsum.photos/seed/hypertrophy/600/450.jpg" class="img-bw w-full h-full object-cover" alt="Гипертрофи дасгал">
+        </div>
+        <p class="cond text-base text-[var(--fg-2)] leading-snug mb-5">
+          Механик хүчдэл болон метаболик стресст тулгуурлан 6 өдрийн хуваарь. Push/Pull/Legs бүтэц долоо хоног бүрийн ачааллын буулталттай. Сард 0.25–0.5кг цэвэр булчингийн өсөлт зорилт.
+        </p>
+        <div class="space-y-2 text-sm cond mb-5">
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Давтамж</span>
+            <span class="mono">6 удаа / долоо хоног</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Хугацаа</span>
+            <span class="mono">75–90 мин</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Интенсив</span>
+            <span class="mono">RPE 7–9</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Доод түвшин</span>
+            <span class="mono">Анхан шат +</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Нүүрлэх</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Хажуугийн өргөлт</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Татах</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Мөрөн өргөх</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Хүчирхийлэл</span>
+        </div>
+      </div>
+
+      <!-- ШРЕД -->
+      <div class="bg-[var(--bg)] p-7 card-hover border-l-2 border-transparent">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">ЗАМ 02</div>
+            <h3 class="display text-4xl">ШРЕД</h3>
+            <div class="cond text-sm text-[var(--muted)] mt-1">— Тос шатаах / Тэвчээр</div>
+          </div>
+          <i class="lucide lucide-arrow-up-right text-2xl text-[var(--muted)] card-arrow transition"></i>
+        </div>
+        <div class="aspect-[4/3] overflow-hidden bg-[var(--bg-3)] mb-5">
+          <img src="https://picsum.photos/seed/shred/600/450.jpg" class="img-bw w-full h-full object-cover" alt="Шатаалт дасгал">
+        </div>
+        <p class="cond text-base text-[var(--fg-2)] leading-snug mb-5">
+          Метаболик хүчний дасгал + 2-р бүсийн кардио. 4 өдрөөр өргөх, 2 тэвчээрийн блок. Precision Nutrition протоколоор калорийн алдагдлыг удирдах. Долоо хоногт 0.5–0.8кг тос шатаах зорилт.
+        </p>
+        <div class="space-y-2 text-sm cond mb-5">
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Давтамж</span>
+            <span class="mono">5 удаа / долоо хоног</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Хугацаа</span>
+            <span class="mono">60–75 мин</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Интенсив</span>
+            <span class="mono">RPE 6–8 + 2-р бүс</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Доод түвшин</span>
+            <span class="mono">Бүх түвшин</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Цуврал</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">EMOM</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Сонголт</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Чарга</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Гир</span>
+        </div>
+      </div>
+
+      <!-- СУУРЬ -->
+      <div class="bg-[var(--bg)] p-7 card-hover border-l-2 border-transparent">
+        <div class="flex items-start justify-between mb-6">
+          <div>
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">ЗАМ 03</div>
+            <h3 class="display text-4xl">СУУРЬ</h3>
+            <div class="cond text-sm text-[var(--muted)] mt-1">— Ерөнхий эрүүл мэнд / Тамир төлөв</div>
+          </div>
+          <i class="lucide lucide-arrow-up-right text-2xl text-[var(--muted)] card-arrow transition"></i>
+        </div>
+        <div class="aspect-[4/3] overflow-hidden bg-[var(--bg-3)] mb-5">
+          <img src="https://picsum.photos/seed/foundation/600/450.jpg" class="img-bw w-full h-full object-cover" alt="Суурь дасгал">
+        </div>
+        <p class="cond text-base text-[var(--fg-2)] leading-snug mb-5">
+          Бүх биеийн хүч, уян хатан байдал, насан туршийн тамир төлөвт зориулсан тэвчээр. 3 зохион байгуулалттай хичээл + нээлттэй заалны эрх. 40+ нас, буцаж ирж буй өргөгчдөд тохиромжтой.
+        </p>
+        <div class="space-y-2 text-sm cond mb-5">
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Давтамж</span>
+            <span class="mono">3 удаа / долоо хоног</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Хугацаа</span>
+            <span class="mono">60 мин</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Интенсив</span>
+            <span class="mono">RPE 5–7</span>
+          </div>
+          <div class="flex justify-between border-b border-[var(--border)] pb-2">
+            <span class="text-[var(--muted)] uppercase tracking-wider text-xs">Доод түвшин</span>
+            <span class="mono">Шинэ хүн</span>
+          </div>
+        </div>
+        <div class="flex flex-wrap gap-1.5">
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Гоблет Нүүрлэх</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Хадалт</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">FRC</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Тээвэрлэх</span>
+          <span class="cond text-[10px] uppercase tracking-widest border border-[var(--border-2)] px-2 py-1">Цээж</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Долоо хоногийн хуваарь -->
+    <div class="mt-10 border border-[var(--border)] bg-[var(--bg-2)]">
+      <div class="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between flex-wrap gap-2">
+        <div class="cond text-sm uppercase tracking-widest font-bold">Жишээ долоо хоног — ГИПЕРТРОФИ ЗАМ</div>
+        <div class="mono text-xs text-[var(--muted)]">7 Р 7 / 12 · БЛОК 02</div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-7">
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">ДАВ</div>
+          <div class="cond text-sm font-bold uppercase">Бөөн — Хүнд</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Хажуугийн өргөлт 5×5 · Мөр 3×6 · Налуу DB 3×10</div>
+        </div>
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">МЯГ</div>
+          <div class="cond text-sm font-bold uppercase">Татах — Хэмжээ</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Хүчирхийлэл 4×4 · Мөр 4×8 · Хүчирхийлэл 4×AMRAP</div>
+        </div>
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">ЛХА</div>
+          <div class="cond text-sm font-bold uppercase text-[var(--accent)]">Идэвхтэй сэргэлт</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Уян хатан 30мин · 2-р бүс кардио 30мин</div>
+        </div>
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">ПҮР</div>
+          <div class="cond text-sm font-bold uppercase">Хөл — Хүнд</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Нүүрлэх 5×5 · RDL 3×8 · Урагш харайх 3×12</div>
+        </div>
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">БАА</div>
+          <div class="cond text-sm font-bold uppercase">Бөөн — Хэмжээ</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Налуу 4×8 · DB 4×12 · Хажуу 5×15</div>
+        </div>
+        <div class="border-r border-[var(--border)] p-4">
+          <div class="mono text-xs text-[var(--muted)] mb-1">БЯМ</div>
+          <div class="cond text-sm font-bold uppercase">Татах + Гар</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">Татах 4×6 · Эгц татах 4×8 · Татах 4×12</div>
+        </div>
+        <div class="p-4 bg-[var(--bg-3)]">
+          <div class="mono text-xs text-[var(--muted)] mb-1">НЯМ</div>
+          <div class="cond text-sm font-bold uppercase">Амралт</div>
+          <div class="cond text-xs text-[var(--fg-2)] mt-2">8ц унт · 2г/кг уураг · 8к алхах</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ДАСГАЛЖУУЛАГЧИД -->
+<section id="coaches" class="relative py-20 lg:py-28 border-b border-[var(--border)] bg-[var(--bg-2)]">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <div>
+        <div class="section-num mb-3">[ 04 / ДАСГАЛЖУУЛАГЧИД ]</div>
+        <h2 class="display text-5xl lg:text-7xl">СТАНДАРТ ТОГТООГЧИД.</h2>
+      </div>
+      <p class="cond text-base text-[var(--fg-2)] max-w-md">
+        FORGE-ийн каждое дасгалжуулагч үндэсний түвшинд өрсөлдсөн. Дундаж ажилласан жил: 7.4. Дундаж гэрчилгээний тоо: 4.2.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-px bg-[var(--border)]">
+      <!-- Дасгалжуулагч 1 -->
+      <div class="coach-card bg-[var(--bg)] relative overflow-hidden group">
+        <div class="aspect-[3/4] overflow-hidden">
+          <img src="https://picsum.photos/seed/coach-bat/600/800.jpg" class="coach-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч Баяр">
+        </div>
+        <div class="p-5">
+          <div class="flex items-baseline justify-between mb-1">
+            <h3 class="display text-2xl">Б. БАЯР</h3>
+            <span class="mono text-xs text-[var(--accent)]">Т7</span>
+          </div>
+          <div class="cond text-sm text-[var(--muted)] uppercase tracking-wider mb-3">Ерөнхий дасгалжуулагч — Хүчний өргөлт</div>
+          <div class="space-y-1.5 text-xs cond">
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>NSCA-CSCS · 2014</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>USAW Level 2 Тамирчин</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>Westside Barbell Гэрчилгээтэй</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>FRC Уян хатан мэргэжилтэн</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="display text-xl">11</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Жил</div>
+            </div>
+            <div>
+              <div class="display text-xl">240+</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Тамирчид</div>
+            </div>
+            <div>
+              <div class="display text-xl">312.5</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Нүүрлэх PR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Дасгалжуулагч 2 -->
+      <div class="coach-card bg-[var(--bg)] relative overflow-hidden group">
+        <div class="aspect-[3/4] overflow-hidden">
+          <img src="https://picsum.photos/seed/coach-sol/600/800.jpg" class="coach-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч Солонго">
+        </div>
+        <div class="p-5">
+          <div class="flex items-baseline justify-between mb-1">
+            <h3 class="display text-2xl">С. СОЛОНГО</h3>
+            <span class="mono text-xs text-[var(--accent)]">Т6</span>
+          </div>
+          <div class="cond text-sm text-[var(--muted)] uppercase tracking-wider mb-3">Гипертрофи — Бодибилдинг</div>
+          <div class="space-y-1.5 text-xs cond">
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>ACE Хувийн дасгалжуулагч</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>PN L2 Тэжээлийн дасгалжуулагч</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>NASM-CPT · PES</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>IFBB Pro Card — 2019</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="display text-xl">9</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Жил</div>
+            </div>
+            <div>
+              <div class="display text-xl">180+</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Тамирчид</div>
+            </div>
+            <div>
+              <div class="display text-xl">2x</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Аварга</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Дасгалжуулагч 3 -->
+      <div class="coach-card bg-[var(--bg)] relative overflow-hidden group">
+        <div class="aspect-[3/4] overflow-hidden">
+          <img src="https://picsum.photos/seed/coach-tg/600/800.jpg" class="coach-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч Төгс">
+        </div>
+        <div class="p-5">
+          <div class="flex items-baseline justify-between mb-1">
+            <h3 class="display text-2xl">Т. ТӨГС</h3>
+            <span class="mono text-xs text-[var(--accent)]">Т6</span>
+          </div>
+          <div class="cond text-sm text-[var(--muted)] uppercase tracking-wider mb-3">Тэвчээр — Хүчин чадал</div>
+          <div class="space-y-1.5 text-xs cond">
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>NSCA-CSCS · 2016</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>ACE Спортын гүйцэтгэл</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>TRX Дасгалжуулагч</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>Үндэсний шигшээ гурван төрөлт</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="display text-xl">8</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Жил</div>
+            </div>
+            <div>
+              <div class="display text-xl">210+</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Тамирчид</div>
+            </div>
+            <div>
+              <div class="display text-xl">2:34</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Марафон PR</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Дасгалжуулагч 4 -->
+      <div class="coach-card bg-[var(--bg)] relative overflow-hidden group">
+        <div class="aspect-[3/4] overflow-hidden">
+          <img src="https://picsum.photos/seed/coach-emc/600/800.jpg" class="coach-img img-bw w-full h-full object-cover" alt="Дасгалжуулагч Эмүжин">
+        </div>
+        <div class="p-5">
+          <div class="flex items-baseline justify-between mb-1">
+            <h3 class="display text-2xl">Э. ЭМҮЖИН</h3>
+            <span class="mono text-xs text-[var(--accent)]">Т5</span>
+          </div>
+          <div class="cond text-sm text-[var(--muted)] uppercase tracking-wider mb-3">Уян хатан — Нөхөн сэргээх</div>
+          <div class="space-y-1.5 text-xs cond">
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>DPT — Физик эмчилгээ</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>FRC Уян хатан мэргэжилтэн</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>FMS Level 2</div>
+            <div class="flex items-center gap-2"><i class="lucide lucide-check text-[var(--accent)]"></i>SFMA Гэрчилгээтэй</div>
+          </div>
+          <div class="mt-4 pt-4 border-t border-[var(--border)] grid grid-cols-3 gap-2 text-center">
+            <div>
+              <div class="display text-xl">6</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Жил</div>
+            </div>
+            <div>
+              <div class="display text-xl">150+</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Тамирчид</div>
+            </div>
+            <div>
+              <div class="display text-xl">95%</div>
+              <div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)]">Сэргээлт</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Гэрчилгээний тууз -->
+    <div class="mt-10 border-t border-[var(--border)] pt-6">
+      <div class="flex items-center justify-between flex-wrap gap-4">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Гэрчилгээ болон холбоо</div>
+        <div class="flex flex-wrap items-center gap-x-6 gap-y-2 cond text-sm text-[var(--fg-2)]">
+          <span>NSCA</span><span class="text-[var(--muted-2)]">/</span>
+          <span>NASM</span><span class="text-[var(--muted-2)]">/</span>
+          <span>ACE</span><span class="text-[var(--muted-2)]">/</span>
+          <span>USAW</span><span class="text-[var(--muted-2)]">/</span>
+          <span>PRECISION NUTRITION</span><span class="text-[var(--muted-2)]">/</span>
+          <span>FRC</span><span class="text-[var(--muted-2)]">/</span>
+          <span>WESTSIDE BARBELL</span><span class="text-[var(--muted-2)]">/</span>
+          <span>TRX</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГИШҮҮДИЙН ТҮҮХ -->
+<section id="stories" class="relative py-20 lg:py-28 border-b border-[var(--border)]">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <div>
+        <div class="section-num mb-3">[ 05 / ХУВИРАЛ ]</div>
+        <h2 class="display text-5xl lg:text-7xl">ХҮЧЭЭР ОЛСОН. БИЛЭГЛЭСЭНГҮЙ.</h2>
+      </div>
+      <p class="cond text-base text-[var(--fg-2)] max-w-md">
+        Жинхэнэ гишүүд. Жинхэнэ мэдээлэл. Жинхэнэ хөдөлмөр. Доорх cada хувирал манай системд бүртгэгдсэн — биеийн бүрэлдэхүүн, өргөлт, хичээлийн ирцтэй.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-px bg-[var(--border)]">
+      <!-- Түүх 1 -->
+      <div class="bg-[var(--bg)] p-7">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story1-before/400/600.jpg" class="img-bw-strong w-full h-full object-cover" alt="Өмнө">
+          </div>
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story1-after/400/600.jpg" class="img-bw w-full h-full object-cover" alt="Хойно">
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="display text-2xl">Д. ДОРЖ</h3>
+          <span class="cond text-xs uppercase tracking-widest text-[var(--accent)]">36 ДОЛОО ХОН</div>
+        </div>
+        <div class="cond text-xs uppercase tracking-wider text-[var(--muted)] mb-4">ГИПЕРТРОФИ ЗАМ · 28 НАС</div>
+        <blockquote class="cond text-base text-[var(--fg-2)] italic border-l-2 border-[var(--accent)] pl-4 mb-4">
+          "4 жил ' serioз' дасгал хийсэн боловч хязгаартай. FORGE дасгалжуулагчид 2 хичээлд сул талаа оллоо. 9 сард 8кг цэвэр булчин нэмсэн — эмгүй."
+        </blockquote>
+        <div class="grid grid-cols-3 gap-2 text-center border-t border-[var(--border)] pt-4">
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">+8.2</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">КГ БУЛЧИН</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">+40</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">КГ НҮҮРЛЭХ</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">Т7</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">FORGE ТҮВШИН</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Түүх 2 -->
+      <div class="bg-[var(--bg)] p-7">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story2-before/400/600.jpg" class="img-bw-strong w-full h-full object-cover" alt="Өмнө">
+          </div>
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story2-after/400/600.jpg" class="img-bw w-full h-full object-cover" alt="Хойно">
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="display text-2xl">С. САРНАЙ</h3>
+          <span class="cond text-xs uppercase tracking-widest text-[var(--accent)]">24 ДОЛОО ХОН</div>
+        </div>
+        <div class="cond text-xs uppercase tracking-wider text-[var(--muted)] mb-4">ШРЕД ЗАМ · 34 НАС</div>
+        <blockquote class="cond text-base text-[var(--fg-2)] italic border-l-2 border-[var(--accent)] pl-4 mb-4">
+          "Хүүхэд төрүүлсний дараа, сэтгэл гутралтай, 92кг. Гишүүний апп надыг үнэнч байлгасан — каждое дасгал бүртгэгдсэн. 22кг буурлаа. Шинэ хүн болсон."
+        </blockquote>
+        <div class="grid grid-cols-3 gap-2 text-center border-t border-[var(--border)] pt-4">
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">-22</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">КГ ТОС</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">-14</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">% ТОС</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">Т5</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">FORGE ТҮВШИН</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Түүх 3 -->
+      <div class="bg-[var(--bg)] p-7">
+        <div class="grid grid-cols-2 gap-3 mb-5">
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story3-before/400/600.jpg" class="img-bw-strong w-full h-full object-cover" alt="Өмнө">
+          </div>
+          <div class="aspect-[3/4] overflow-hidden bg-[var(--bg-3)]">
+            <img src="https://picsum.photos/seed/story3-after/400/600.jpg" class="img-bw w-full h-full object-cover" alt="Хойно">
+          </div>
+        </div>
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="display text-2xl">Г. ГАНБОЛД</h3>
+          <span class="cond text-xs uppercase tracking-widest text-[var(--accent)]">48 ДОЛОО ХОН</div>
+        </div>
+        <div class="cond text-xs uppercase tracking-wider text-[var(--muted)] mb-4">СУУРЬ → ГИПЕРТРОФИ · 52 НАС</div>
+        <blockquote class="cond text-base text-[var(--fg-2)] italic border-l-2 border-[var(--accent)] pl-4 mb-4">
+          "52 настайдаа миний хамгийн сайн жилүүд ард үлдсэн гэж бодсон. Дасгалжуулагчид сэргэлтэд тохируулан хийсэн. 54 настайдаа 140кг нүүрлэсэн. Эмч миний алдсан."
+        </blockquote>
+        <div class="grid grid-cols-3 gap-2 text-center border-t border-[var(--border)] pt-4">
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">+12</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">ЖИЛ БИО НАС</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">140</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">КГ НҮҮРЛЭХ</div>
+          </div>
+          <div>
+            <div class="display text-2xl text-[var(--accent)]">Т6</div>
+            <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">FORGE ТҮВШИН</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Дашбоард / Гишүүний апп -->
+<section id="dashboard" class="relative py-20 lg:py-28 border-b border-[var(--border)] bg-[var(--bg-2)] overflow-hidden">
+  <div class="absolute top-0 left-1/4 w-[500px] h-[500px] rounded-full bg-[var(--accent)] opacity-[0.05] blur-[120px]"></div>
+
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10 relative">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <div>
+        <div class="section-num mb-3">[ 06 / ГИШҮҮНИЙ АПП ]</div>
+        <h2 class="display text-5xl lg:text-7xl">ТАНЫ ХУУРСАГ FORGE.</h2>
+      </div>
+      <p class="cond text-base text-[var(--fg-2)] max-w-md">
+        Гишүүн cada FORGE апптай. Google-ээр нэвтэрч, насандаа тааруулж, дасгал хийж, XP цуглуулж, түвшин ахиул. Доорх амьдрим демог туршиж үз.
+      </p>
+    </div>
+
+    <!-- Аппын контейнер -->
+    <div class="border border-[var(--border-2)] bg-[var(--bg)] glow-orange">
+      <!-- Аппын дээд тал -->
+      <div class="border-b border-[var(--border)] px-5 py-3 flex items-center justify-between flex-wrap gap-3">
+        <div class="flex items-center gap-3">
+          <div class="flex gap-1.5">
+            <span class="w-3 h-3 rounded-full bg-[#FF5F56]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#FFBD2E]"></span>
+            <span class="w-3 h-3 rounded-full bg-[#27C93F]"></span>
+          </div>
+          <span class="mono text-xs text-[var(--muted)] ml-3">forge.app / гишүүний-дашбоард</span>
+        </div>
+        <div class="flex items-center gap-3 text-xs mono text-[var(--muted)]">
+          <span class="flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-[var(--accent)]"></span> ХОЛБОГДСОН</span>
+          <span>v2.4.1</span>
+        </div>
+      </div>
+
+      <!-- Бүртгэлийн үе -->
+      <div id="onboarding-state" class="p-8 lg:p-14">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-3">— ГИШҮҮН БОЛГОХ</div>
+            <h3 class="display text-4xl lg:text-5xl mb-4">ЭХЛЭХИЙН ТУЛД ХОЛБОГДОНО УУ.</h3>
+            <p class="cond text-lg text-[var(--fg-2)] mb-8">
+              Google-ээр нэвтэрнэ үү. Бид насанд нь тааруулж зам олгоно, дасгалын насыг үнэлж, өнөөдрийн дасгалыг онооно. Гүйцэтгэсэн каждое хичээл XP авна. 500 XP cada таныг түвшин ахиулна.
+            </p>
+            <button id="google-login-btn" class="group flex items-center gap-4 bg-white text-black px-6 py-4 hover:bg-[var(--silver)] transition">
+              <svg class="w-5 h-5" viewBox="0 0 24 24">
+                <path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/>
+                <path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/>
+                <path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/>
+                <path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/>
+              </svg>
+              <span class="cond text-sm font-bold uppercase tracking-wider">Google-ээр үргэлжлүүлэх</span>
+              <i class="lucide lucide-arrow-right group-hover:translate-x-1 transition"></i>
+            </button>
+            <div class="mt-4 mono text-xs text-[var(--muted)]">Нууц үггүй. Аюулгүй байдлын тулд Google OAuth ашигладаг.</div>
+          </div>
+
+          <div class="border border-[var(--border-2)] bg-[var(--bg-3)] p-6">
+            <div class="flex items-center gap-3 mb-5">
+              <div class="w-10 h-10 rounded-full bg-[var(--accent)] flex items-center justify-center display text-black text-lg">F</div>
+              <div>
+                <div class="cond text-sm font-bold">FORGE Протокол</div>
+                <div class="mono text-xs text-[var(--muted)]">4 шат бүртгэл</div>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="flex items-start gap-3 p-3 border border-[var(--border)] bg-[var(--bg)]">
+                <div class="w-6 h-6 rounded-full bg-[var(--accent)] text-black display text-sm flex items-center justify-center flex-shrink-0">1</div>
+                <div>
+                  <div class="cond text-sm font-bold">Google нэвтрэлт</div>
+                  <div class="cond text-xs text-[var(--muted)]">Нэг товшилтын аюулгүй нэвтрэлт</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 border border-[var(--border)] bg-[var(--bg)]">
+                <div class="w-6 h-6 rounded-full bg-[var(--border-2)] text-[var(--muted)] display text-sm flex items-center justify-center flex-shrink-0">2</div>
+                <div>
+                  <div class="cond text-sm font-bold">Нас болон зорилго</div>
+                  <div class="cond text-xs text-[var(--muted)]">Зам онооход ашигладаг</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 border border-[var(--border)] bg-[var(--bg)]">
+                <div class="w-6 h-6 rounded-full bg-[var(--border-2)] text-[var(--muted)] display text-sm flex items-center justify-center flex-shrink-0">3</div>
+                <div>
+                  <div class="cond text-sm font-bold">Зам оноох</div>
+                  <div class="cond text-xs text-[var(--muted)]">Насанд тохирох хөтөлбөр</div>
+                </div>
+              </div>
+              <div class="flex items-start gap-3 p-3 border border-[var(--border)] bg-[var(--bg)]">
+                <div class="w-6 h-6 rounded-full bg-[var(--border-2)] text-[var(--muted)] display text-sm flex items-center justify-center flex-shrink-0">4</div>
+                <div>
+                  <div class="cond text-sm font-bold">Эхний дасгал + XP</div>
+                  <div class="cond text-xs text-[var(--muted)]">Түвшин ахиулж эхэлнэ</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Нас сонгох үе -->
+      <div id="age-state" class="p-8 lg:p-14 hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
+          <div>
+            <div class="flex items-center gap-3 mb-4">
+              <div class="w-10 h-10 rounded-full bg-[var(--accent)] flex items-center justify-center text-black">
+                <i class="lucide lucide-check"></i>
+              </div>
+              <div>
+                <div class="cond text-sm font-bold">member@forge.app болж холбогдсон</div>
+                <button id="logout-btn" class="mono text-xs text-[var(--muted)] hover:text-[var(--accent)] underline">гарах</button>
+              </div>
+            </div>
+            <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-3">— ШАТ 02 / НАС АВАХ</div>
+            <h3 class="display text-4xl lg:text-5xl mb-4">ТА ХЭД НАСТАЙ ВЭ?</h3>
+            <p class="cond text-lg text-[var(--fg-2)] mb-8">
+              Таны нас нь сэргэх чадвар, үендээ тэсвэртэй байдал, дасгалын оновчтой давтамжийг тодорхойлдог. Бид үүнийг зөв зам оноож, интенсивийг тохируулахад ашигладаг.
+            </p>
+            <div class="mb-4">
+              <div class="flex items-baseline justify-between mb-3">
+                <span class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Таны нас</span>
+                <span id="age-display" class="display text-6xl text-[var(--accent)]">28</span>
+              </div>
+              <input type="range" min="14" max="75" value="28" id="age-slider" class="age-slider w-full">
+              <div class="flex justify-between mono text-xs text-[var(--muted)] mt-2">
+                <span>14</span><span>30</span><span>45</span><span>60</span><span>75</span>
+              </div>
+            </div>
+            <button id="assign-track-btn" class="btn-primary px-7 py-4 cond text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3 mt-4">
+              Надад зам оноох
+              <i class="lucide lucide-arrow-right"></i>
+            </button>
+          </div>
+
+          <div class="border border-[var(--border-2)] bg-[var(--bg-3)] p-6">
+            <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-4">НАСНЫ YAVTS-Д ТУЛГУУРСАН ЗАМЫН МАТРИЦ</div>
+            <div class="space-y-2">
+              <div class="flex items-center justify-between p-3 border border-[var(--border)] bg-[var(--bg)] age-band" data-min="14" data-max="17">
+                <div>
+                  <div class="cond text-sm font-bold">14–17 · ЗОЛЬЖЛОГЧ ТАМИРЧИН</div>
+                  <div class="cond text-xs text-[var(--muted)]">Суурь · 3 удаа/дол · Биеийн жин төвлөрсөн</div>
+                </div>
+                <span class="mono text-xs text-[var(--muted)]">СУУРЬ</span>
+              </div>
+              <div class="flex items-center justify-between p-3 border border-[var(--border)] bg-[var(--bg)] age-band" data-min="18" data-max="25">
+                <div>
+                  <div class="cond text-sm font-bold">18–25 · ОРЧИЛТ БҮТЭЭХ</div>
+                  <div class="cond text-xs text-[var(--muted)]">Гипертрофи · 6 удаа/дол · Хамгийн өндөр сэргэлт</div>
+                </div>
+                <span class="mono text-xs text-[var(--muted)]">ГИПЕРТРОФИ</span>
+              </div>
+              <div class="flex items-center justify-between p-3 border border-[var(--border)] bg-[var(--bg)] age-band" data-min="26" data-max="39">
+                <div>
+                  <div class="cond text-sm font-bold">26–39 · ИД ЦАГ</div>
+                  <div class="cond text-xs text-[var(--muted)]">Бүх зам · 4–6 удаа/дол · Өөрөө зохицуулдаг</div>
+                </div>
+                <span class="mono text-xs text-[var(--muted)]">ХЭРЭГЛЭГЧИЙН СОНГОЛТ</span>
+              </div>
+              <div class="flex items-center justify-between p-3 border border-[var(--border)] bg-[var(--bg)] age-band" data-min="40" data-max="55">
+                <div>
+                  <div class="cond text-sm font-bold">40–55 · МАСТЕРС</div>
+                  <div class="cond text-xs text-[var(--muted)]">Суурь + Гипертрофи · 4 удаа/дол</div>
+                </div>
+                <span class="mono text-xs text-[var(--muted)]">СУУРЬ+</span>
+              </div>
+              <div class="flex items-center justify-between p-3 border border-[var(--border)] bg-[var(--bg)] age-band" data-min="56" data-max="75">
+                <div>
+                  <div class="cond text-sm font-bold">56+ · УРТ НАСЛАЛ</div>
+                  <div class="cond text-xs text-[var(--muted)]">Суурь · 3 удаа/дол · Уян хатан төвлөрсөн</div>
+                </div>
+                <span class="mono text-xs text-[var(--muted)]">СУУРЬ</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Үндсэн дашбоард үе -->
+      <div id="dash-state" class="hidden">
+        <div class="grid grid-cols-12 min-h-[640px]">
+          <!-- Хажуугийн цэс -->
+          <aside class="col-span-12 lg:col-span-2 border-r border-[var(--border)] bg-[var(--bg)]">
+            <div class="p-4 border-b border-[var(--border)]">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center display text-black text-lg level-pulse">М</div>
+                <div class="flex-1 min-w-0">
+                  <div class="cond text-sm font-bold truncate">Гишүүн</div>
+                  <div class="mono text-[10px] text-[var(--muted)]">ТҮВШИН <span id="sidebar-level">4</span> · <span id="sidebar-xp">1450</span> XP</div>
+                </div>
+              </div>
+              <div class="mt-3 h-1 bg-[var(--bg-3)] overflow-hidden">
+                <div id="sidebar-xp-bar" class="xp-bar h-full" style="width: 70%"></div>
+              </div>
+            </div>
+            <nav class="py-2">
+              <div class="dash-nav-item active px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider" data-view="home">
+                <i class="lucide lucide-home"></i> Нүүр
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="dashboard">
+                <i class="lucide lucide-layout-dashboard"></i> Дашбоард
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="habits">
+                <i class="lucide lucide-repeat"></i> Хэвшил
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="statistics">
+                <i class="lucide lucide-bar-chart-3"></i> Статистик
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="achievements">
+                <i class="lucide lucide-trophy"></i> Амжилт
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="settings">
+                <i class="lucide lucide-settings"></i> Тохиргоо
+              </div>
+              <div class="dash-nav-item px-4 py-3 cursor-pointer flex items-center gap-3 cond text-sm uppercase tracking-wider text-[var(--fg-2)]" data-view="profile">
+                <i class="lucide lucide-user"></i> Профайл
+              </div>
+            </nav>
+            <div class="px-4 py-3 mt-4 border-t border-[var(--border)]">
+              <div class="mono text-[10px] text-[var(--muted)] mb-1">ОДООГИЙН ЗАМ</div>
+              <div id="sidebar-track" class="cond text-sm font-bold text-[var(--accent)]">ГИПЕРТРОФИ</div>
+              <div class="mono text-[10px] text-[var(--muted)] mt-2">ДАРААЛЛ</div>
+              <div class="cond text-sm font-bold"><span id="sidebar-streak">12</span> ХОНОГ</div>
+            </div>
+          </aside>
+
+          <!-- Үндсэн агуулга -->
+          <main class="col-span-12 lg:col-span-10 bg-[var(--bg-2)]">
+            <div class="border-b border-[var(--border)] px-6 py-4 flex items-center justify-between flex-wrap gap-3">
+              <div>
+                <div class="mono text-xs text-[var(--muted)]" id="view-breadcrumb">FORGE / НҮҮР</div>
+                <div class="cond text-xl font-bold mt-0.5" id="view-title">Тавтай морил, Гишүүн ээ.</div>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="hidden md:flex items-center gap-4 text-xs mono text-[var(--muted)]">
+                  <span>НАС <span id="topbar-age" class="text-white">28</span></span>
+                  <span>ЗАМ <span id="topbar-track" class="text-[var(--accent)]">ГИПЕРТРОФИ</span></span>
+                  <span>ДАРААЛЛ <span id="topbar-streak" class="text-white">12</span>х</span>
+                </div>
+                <div class="relative">
+                  <i class="lucide lucide-bell absolute left-2 top-1/2 -translate-y-1/2 text-[var(--muted)]"></i>
+                  <button class="border border-[var(--border-2)] pl-8 pr-3 py-1.5 cond text-xs uppercase tracking-wider hover:border-[var(--accent)] transition">
+                    <span class="w-1.5 h-1.5 inline-block rounded-full bg-[var(--accent)] mr-1"></span>
+                    3
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Харагдацын контейнер -->
+            <div class="p-6" id="dash-views">
+              <!-- НҮҮР ХАРАГДАЦ -->
+              <div class="dash-view" data-view="home">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-gradient-to-br from-[var(--bg)] to-[var(--bg-3)] p-6 relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-64 h-64 rounded-full bg-[var(--accent)] opacity-[0.08] blur-[60px]"></div>
+                    <div class="relative">
+                      <div class="flex items-center justify-between mb-4">
+                        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)]">— ӨНӨӨДРИЙН ХИЧЭЭЛ</div>
+                        <span class="mono text-xs text-[var(--muted)]">ЛХА · БЛОК 02 / 7 Р 7</span>
+                      </div>
+                      <h3 class="display text-4xl mb-2">БӨӨН — ХҮНД</h3>
+                      <p class="cond text-base text-[var(--fg-2)] mb-5">5 дасгал · ~75 мин · RPE 8 · Зорилт: Хажуугийн өргөлт PR оролдох</p>
+                      <div class="grid grid-cols-4 gap-2 mb-5">
+                        <div class="border border-[var(--border)] p-3">
+                          <div class="mono text-[10px] text-[var(--muted)]">ХЭМЖЭЭ</div>
+                          <div class="display text-2xl">14.2<span class="text-sm">т</span></div>
+                        </div>
+                        <div class="border border-[var(--border)] p-3">
+                          <div class="mono text-[10px] text-[var(--muted)]">БАГЦ</div>
+                          <div class="display text-2xl">22</div>
+                        </div>
+                        <div class="border border-[var(--border)] p-3">
+                          <div class="mono text-[10px] text-[var(--muted)]">ТОП БАГЦ</div>
+                          <div class="display text-2xl">100<span class="text-sm">кг</span></div>
+                        </div>
+                        <div class="border border-[var(--border)] p-3">
+                          <div class="mono text-[10px] text-[var(--muted)]">XP ШАГН</div>
+                          <div class="display text-2xl text-[var(--accent)]">+150</div>
+                        </div>
+                      </div>
+                      <button id="start-workout-btn" class="btn-primary px-6 py-3 cond text-sm font-bold uppercase tracking-widest inline-flex items-center gap-3">
+                        <i class="lucide lucide-play"></i> Хичээл эхлүүлэх
+                      </button>
+                    </div>
+                  </div>
+
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-3">— FORGE ТҮВШИН</div>
+                    <div class="flex items-baseline gap-3 mb-2">
+                      <div class="display text-7xl text-[var(--accent)]" id="home-level">4</div>
+                      <div class="cond text-sm text-[var(--fg-2)]">/ 10</div>
+                    </div>
+                    <div class="cond text-sm text-[var(--fg-2)] mb-4">Бүтээгдсэн тамирчин</div>
+                    <div class="mb-2 flex justify-between mono text-xs">
+                      <span class="text-[var(--muted)]">XP</span>
+                      <span><span id="home-xp">1450</span> / 2000</span>
+                    </div>
+                    <div class="h-2 bg-[var(--bg-3)] overflow-hidden mb-4">
+                      <div id="home-xp-bar" class="xp-bar h-full" style="width: 72.5%"></div>
+                    </div>
+                    <div class="cond text-xs text-[var(--muted)]">550 XP үлдсэн <span class="text-[var(--accent)]">Түвшин 5 — Төмөр Forge</span></div>
+                  </div>
+
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)]">
+                    <div class="px-5 py-3 border-b border-[var(--border)] flex items-center justify-between">
+                      <div class="cond text-sm uppercase tracking-widest font-bold">Өнөөдрийн дасгалууд</div>
+                      <div class="mono text-xs text-[var(--muted)]">XP авахын тулд гүйцэтгэнэ үү</div>
+                    </div>
+                    <div id="exercise-list"></div>
+                  </div>
+
+                  <div class="col-span-12 lg:col-span-4 grid grid-cols-2 gap-4">
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-4">
+                      <i class="lucide lucide-flame text-[var(--accent)]"></i>
+                      <div class="display text-3xl mt-2" id="stat-streak">12</div>
+                      <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">Хоног дараалал</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-4">
+                      <i class="lucide lucide-dumbbell text-[var(--accent)]"></i>
+                      <div class="display text-3xl mt-2" id="stat-sessions">47</div>
+                      <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">Нийт хичээл</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-4">
+                      <i class="lucide lucide-trending-up text-[var(--accent)]"></i>
+                      <div class="display text-3xl mt-2" id="stat-volume">218<span class="text-base">т</span></div>
+                      <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">Хэмжээ (тонн)</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-4">
+                      <i class="lucide lucide-zap text-[var(--accent)]"></i>
+                      <div class="display text-3xl mt-2" id="stat-prs">8</div>
+                      <div class="cond text-[10px] uppercase tracking-widest text-[var(--muted)]">PR тогтоосон</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ДАШБОАРД ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="dashboard">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="flex items-center justify-between mb-6">
+                      <div>
+                        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">— ДОЛОО ХОНГИЙН ДАСГАЛЫН ХЭМЖЭЭ</div>
+                        <div class="cond text-lg font-bold mt-1">Сүүлийн 8 долоо хоног · Өргөсөн тонн</div>
+                      </div>
+                      <div class="cond text-xs mono text-[var(--accent)]">+18% өмнөх блоктой харьцуулахад</div>
+                    </div>
+                    <div class="h-64 flex items-end gap-2" id="volume-chart"></div>
+                    <div class="grid grid-cols-8 gap-2 mt-2">
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">1Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">2Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">3Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">4Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">5Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">6Д</div>
+                      <div class="mono text-[10px] text-[var(--muted)] text-center">7Д</div>
+                      <div class="mono text-[10px] text-[var(--accent)] text-center font-bold">8Д</div>
+                    </div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-1">— ӨРГӨЛТИЙН АХИЦ</div>
+                    <div class="cond text-lg font-bold mb-5">1RM Тооцоолол</div>
+                    <div class="space-y-4">
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1">
+                          <span>Хажуугийн өргөлт</span>
+                          <span class="mono text-[var(--accent)]">102.5 кг <span class="text-[var(--muted)]">(+12.5)</span></span>
+                        </div>
+                        <div class="h-2 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width: 85%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1">
+                          <span>Нүүрлэх</span>
+                          <span class="mono text-[var(--accent)]">145 кг <span class="text-[var(--muted)]">(+20)</span></span>
+                        </div>
+                        <div class="h-2 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width: 92%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1">
+                          <span>Хүчирхийлэл</span>
+                          <span class="mono text-[var(--accent)]">180 кг <span class="text-[var(--muted)]">(+25)</span></span>
+                        </div>
+                        <div class="h-2 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width: 96%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1">
+                          <span>Мөрөн өргөх</span>
+                          <span class="mono text-[var(--accent)]">62.5 кг <span class="text-[var(--muted)]">(+7.5)</span></span>
+                        </div>
+                        <div class="h-2 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width: 72%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-span-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">БИЕИЙН ЖИН</div>
+                      <div class="display text-4xl mt-2">78.4<span class="text-base text-[var(--muted)]">кг</span></div>
+                      <div class="cond text-xs text-[var(--accent)] mt-1">+2.1кг цэвэр / 12дол</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">БИЕИЙН ТОС</div>
+                      <div class="display text-4xl mt-2">14.2<span class="text-base text-[var(--muted)]">%</span></div>
+                      <div class="cond text-xs text-[var(--accent)] mt-1">-2.8% / 12дол</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">ДУНДАЖ УНТАЛТ</div>
+                      <div class="display text-4xl mt-2">7.4<span class="text-base text-[var(--muted)]">ц</span></div>
+                      <div class="cond text-xs text-[var(--accent)] mt-1">Зорилт: 8ц</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">СЭРГЭЭЛТ</div>
+                      <div class="display text-4xl mt-2">86<span class="text-base text-[var(--muted)]">%</span></div>
+                      <div class="cond text-xs text-[var(--accent)] mt-1">Ногоон бүс</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ХЭВШИЛ ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="habits">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="flex items-center justify-between mb-6">
+                      <div>
+                        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">— ӨДӨР ТУТМЫН ХЭВШИЛ</div>
+                        <div class="cond text-lg font-bold mt-1">Энэ долоо хоног · Дарж сэлгэх</div>
+                      </div>
+                      <div class="cond text-xs mono text-[var(--accent)]"><span id="habit-completion">71</span>% дууссан</div>
+                    </div>
+                    <div id="habits-grid"></div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-4">— ХЭВШЛИЙН ДАРААЛЛ</div>
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <i class="lucide lucide-dumbbell text-[var(--accent)]"></i>
+                          <span class="cond text-sm font-bold">Дасгал</span>
+                        </div>
+                        <span class="display text-2xl">12<span class="text-xs text-[var(--muted)]">х</span></span>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <i class="lucide lucide-moon text-[var(--accent)]"></i>
+                          <span class="cond text-sm font-bold">7ц+ унтах</span>
+                        </div>
+                        <span class="display text-2xl">8<span class="text-xs text-[var(--muted)]">х</span></span>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <i class="lucide lucide-droplet text-[var(--accent)]"></i>
+                          <span class="cond text-sm font-bold">3Л Ус</span>
+                        </div>
+                        <span class="display text-2xl">15<span class="text-xs text-[var(--muted)]">х</span></span>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <i class="lucide lucide-egg text-[var(--accent)]"></i>
+                          <span class="cond text-sm font-bold">Уураг</span>
+                        </div>
+                        <span class="display text-2xl">9<span class="text-xs text-[var(--muted)]">х</span></span>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <i class="lucide lucide-footprints text-[var(--accent)]"></i>
+                          <span class="cond text-sm font-bold">8к алхах</span>
+                        </div>
+                        <span class="display text-2xl">6<span class="text-xs text-[var(--muted)]">х</span></span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- СТАТИСТИК ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="statistics">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-1">— ХИЧЭЭЛИЙН ДАВТАМЖ</div>
+                    <div class="cond text-lg font-bold mb-6">Долоо хоног бүрийн хичээл — 12 долоо хоногийн түүх</div>
+                    <div class="h-56 flex items-end gap-3" id="freq-chart"></div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-1">— БУЛЧИНГИЙН БҮЛГИЙН ХУВААРИЛТ</div>
+                    <div class="cond text-lg font-bold mb-5">Хэмжээний тархалт</div>
+                    <div class="space-y-3">
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1"><span>Цээж</span><span class="mono">28%</span></div>
+                        <div class="h-1.5 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width:28%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1"><span>Нуруу</span><span class="mono">26%</span></div>
+                        <div class="h-1.5 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width:26%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1"><span>Хөл</span><span class="mono">24%</span></div>
+                        <div class="h-1.5 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width:24%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1"><span>Мөр</span><span class="mono">12%</span></div>
+                        <div class="h-1.5 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width:12%"></div></div>
+                      </div>
+                      <div>
+                        <div class="flex justify-between cond text-sm mb-1"><span>Гар</span><span class="mono">10%</span></div>
+                        <div class="h-1.5 bg-[var(--bg-3)]"><div class="h-full bg-[var(--accent)]" style="width:10%"></div></div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-span-12 grid grid-cols-2 md:grid-cols-4 gap-4">
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase text-[var(--muted)] tracking-widest">НИЙТ ДАВТАМЖ / 12ДОЛ</div>
+                      <div class="display text-4xl mt-2">14,820</div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase text-[var(--muted)] tracking-widest">ДУНДАЖ ХИЧЭЭЛ</div>
+                      <div class="display text-4xl mt-2">76<span class="text-base">мин</span></div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase text-[var(--muted)] tracking-widest">ШАТАСАН КАЛОРИ</div>
+                      <div class="display text-4xl mt-2">42.3<span class="text-base">к</span></div>
+                    </div>
+                    <div class="border border-[var(--border-2)] bg-[var(--bg)] p-5">
+                      <div class="cond text-xs uppercase text-[var(--muted)] tracking-widest">ЗОЙ</div>
+                      <div class="display text-4xl mt-2">128<span class="text-base">км</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- АМЖИЛТ ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="achievements">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="flex items-center justify-between mb-6">
+                      <div>
+                        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">— МЕДАЛЬ</div>
+                        <div class="cond text-lg font-bold mt-1">24-ийн 8 нь нээгдсэн</div>
+                      </div>
+                      <div class="cond text-xs mono text-[var(--accent)]">33% дууссан</div>
+                    </div>
+                    <div class="grid grid-cols-2 md:grid-cols-4 gap-3" id="achievements-grid"></div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-4">— ДАРААГИЙН МЕДАЛЬ</div>
+                    <div class="border-2 border-[var(--accent)] p-5">
+                      <div class="w-16 h-16 rounded-full bg-[var(--accent)] flex items-center justify-center mb-3">
+                        <i class="lucide lucide-flame text-3xl text-black"></i>
+                      </div>
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-1">ХОВОР</div>
+                      <div class="display text-2xl mb-2">21-ХОНОГ FORGE</div>
+                      <p class="cond text-sm text-[var(--fg-2)] mb-4">21 хоног дарааллан дасгал хийх. Одоогийн дараалал: 12 хоног.</p>
+                      <div class="h-2 bg-[var(--bg-3)] mb-2"><div class="h-full bg-[var(--accent)]" style="width: 57%"></div></div>
+                      <div class="mono text-xs text-[var(--muted)]">12 / 21 хоног · 57%</div>
+                    </div>
+                    <div class="mt-4 cond text-xs text-[var(--muted)]">
+                      <div class="flex justify-between mb-1"><span>Бүтээгдсэн тамирчин (Т4)</span><span class="text-[var(--accent)]">НЭЭГДЭВ</span></div>
+                      <div class="flex justify-between mb-1"><span>Төмөр Forge (Т5)</span><span>550 XP</span></div>
+                      <div class="flex justify-between mb-1"><span>Зуулагч (100 хичээл)</span><span>53 хичээл</span></div>
+                      <div class="flex justify-between"><span>Тоннаж титан (500т)</span><span>282т</span></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ТОХИРГОО ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="settings">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-1">— ТУХАЙН ТОХИРГОО</div>
+                    <div class="cond text-lg font-bold mb-6">Бүртгэл болон аппын тохиргоо</div>
+                    <div class="space-y-1">
+                      <div class="flex items-center justify-between p-4 border-b border-[var(--border)]">
+                        <div>
+                          <div class="cond text-sm font-bold">Дасгалын сануулга</div>
+                          <div class="cond text-xs text-[var(--muted)]">Төлөвлөсөн хичээлээс 1 цагийн өмнө мэдэгдэл илгээх</div>
+                        </div>
+                        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                      </div>
+                      <div class="flex items-center justify-between p-4 border-b border-[var(--border)]">
+                        <div>
+                          <div class="cond text-sm font-bold">Хэвшил хянах</div>
+                          <div class="cond text-xs text-[var(--muted)]">Өдөр бүрийн 21:00 цагт хэвшилээ бүртгэх сануулга</div>
+                        </div>
+                        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                      </div>
+                      <div class="flex items-center justify-between p-4 border-b border-[var(--border)]">
+                        <div>
+                          <div class="cond text-sm font-bold">Долоо хоногийн тойм имэйл</div>
+                          <div class="cond text-xs text-[var(--muted)]">Ням гарын статистик болон ирэх долоо хоногийн төлөвлөгөө</div>
+                        </div>
+                        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                      </div>
+                      <div class="flex items-center justify-between p-4 border-b border-[var(--border)]">
+                        <div>
+                          <div class="cond text-sm font-bold">Амжилтын мэдэгдэл</div>
+                          <div class="cond text-xs text-[var(--muted)]">Шинэ медаль нээх үед баярлах</div>
+                        </div>
+                        <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+                      </div>
+                      <div class="flex items-center justify-between p-4 border-b border-[var(--border)]">
+                        <div>
+                          <div class="cond text-sm font-bold">Олон нийтийн жагсаалт</div>
+                          <div class="cond text-xs text-[var(--muted)]">Студийн зэрэглэлд нэрээ харуулах</div>
+                        </div>
+                        <div class="toggle" onclick="this.classList.toggle('on')"></div>
+                      </div>
+                      <div class="flex items-center justify-between p-4">
+                        <div>
+                          <div class="cond text-sm font-bold">Хэмжих нэгж</div>
+                          <div class="cond text-xs text-[var(--muted)]">кг / см / км</div>
+                        </div>
+                        <div class="cond text-sm text-[var(--accent)]">Метрик →</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-4">— ХОЛБОГДСОН ДАНС</div>
+                    <div class="space-y-3">
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <div class="w-8 h-8 bg-white rounded-full flex items-center justify-center">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+                          </div>
+                          <div>
+                            <div class="cond text-sm font-bold">Google</div>
+                            <div class="mono text-xs text-[var(--accent)]">Холбогдсон</div>
+                          </div>
+                        </div>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <div class="w-8 h-8 bg-[var(--bg-3)] rounded-full flex items-center justify-center">
+                            <i class="lucide lucide-watch text-[var(--muted)]"></i>
+                          </div>
+                          <div>
+                            <div class="cond text-sm font-bold">Apple Watch</div>
+                            <div class="mono text-xs text-[var(--muted)]">Холбогдоогүй</div>
+                          </div>
+                        </div>
+                        <span class="cond text-xs text-[var(--accent)] cursor-pointer">Холбох</span>
+                      </div>
+                      <div class="flex items-center justify-between p-3 border border-[var(--border)]">
+                        <div class="flex items-center gap-3">
+                          <div class="w-8 h-8 bg-[var(--bg-3)] rounded-full flex items-center justify-center">
+                            <i class="lucide lucide-activity text-[var(--muted)]"></i>
+                          </div>
+                          <div>
+                            <div class="cond text-sm font-bold">Strava</div>
+                            <div class="mono text-xs text-[var(--muted)]">Холбогдоогүй</div>
+                          </div>
+                        </div>
+                        <span class="cond text-xs text-[var(--accent)] cursor-pointer">Холбох</span>
+                      </div>
+                    </div>
+                    <button id="logout-btn-2" class="mt-6 w-full border border-[var(--border-2)] hover:border-[var(--accent)] hover:text-[var(--accent)] py-3 cond text-sm font-bold uppercase tracking-widest transition">
+                      Системээс гарах
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ПРОФАЙЛ ХАРАГДАЦ -->
+              <div class="dash-view hidden" data-view="profile">
+                <div class="grid grid-cols-12 gap-4">
+                  <div class="col-span-12 lg:col-span-4 border border-[var(--border-2)] bg-[var(--bg)] p-6 text-center">
+                    <div class="w-32 h-32 mx-auto rounded-full bg-gradient-to-br from-[var(--accent)] to-[var(--accent-2)] flex items-center justify-center display text-5xl text-black mb-4">М</div>
+                    <div class="display text-3xl">ГИШҮҮН</div>
+                    <div class="cond text-sm text-[var(--muted)] mt-1">member@forge.app</div>
+                    <div class="mt-4 inline-block border border-[var(--accent)] px-4 py-2">
+                      <span class="cond text-xs uppercase tracking-widest text-[var(--accent)]">FORGE ТҮВШИН <span id="profile-level">4</span></span>
+                    </div>
+                    <div class="mt-6 grid grid-cols-3 gap-3 pt-6 border-t border-[var(--border)]">
+                      <div>
+                        <div class="display text-2xl">47</div>
+                        <div class="cond text-[10px] uppercase text-[var(--muted)]">Хичээл</div>
+                      </div>
+                      <div>
+                        <div class="display text-2xl">8</div>
+                        <div class="cond text-[10px] uppercase text-[var(--muted)]">PR</div>
+                      </div>
+                      <div>
+                        <div class="display text-2xl">12</div>
+                        <div class="cond text-[10px] uppercase text-[var(--muted)]">Дараалал</div>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-span-12 lg:col-span-8 border border-[var(--border-2)] bg-[var(--bg)] p-6">
+                    <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-1">— ГИШҮҮНИЙ МЭДЭЭЛЭЛ</div>
+                    <div class="cond text-lg font-bold mb-6">Профайлын мэдээлэл</div>
+                    <div class="grid grid-cols-2 gap-4">
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Нас</div>
+                        <div class="cond text-lg" id="profile-age">28</div>
+                      </div>
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Зам</div>
+                        <div class="cond text-lg text-[var(--accent)]" id="profile-track">ГИПЕРТРОФИ</div>
+                      </div>
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Нэгдсэн</div>
+                        <div class="cond text-lg">2024-03-15</div>
+                      </div>
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Дасгалжуулагч</div>
+                        <div class="cond text-lg">Б. Баяр</div>
+                      </div>
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Биеийн жин</div>
+                        <div class="cond text-lg">78.4 кг</div>
+                      </div>
+                      <div>
+                        <div class="cond text-xs uppercase text-[var(--muted)] mb-1">Биеийн тос</div>
+                        <div class="cond text-lg">14.2%</div>
+                      </div>
+                    </div>
+                    <div class="mt-6 pt-6 border-t border-[var(--border)]">
+                      <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-3">— СҮҮЛИЙН АМЖИЛТУУД</div>
+                      <div class="flex flex-wrap gap-2">
+                        <span class="border border-[var(--accent)] text-[var(--accent)] cond text-xs uppercase tracking-widest px-3 py-1.5">Эхний PR</span>
+                        <span class="border border-[var(--accent)] text-[var(--accent)] cond text-xs uppercase tracking-widest px-3 py-1.5">10 Хичээл</span>
+                        <span class="border border-[var(--accent)] text-[var(--accent)] cond text-xs uppercase tracking-widest px-3 py-1.5">7-Хоногийн дараалал</span>
+                        <span class="border border-[var(--accent)] text-[var(--accent)] cond text-xs uppercase tracking-widest px-3 py-1.5">100т Өргөсөн</span>
+                        <span class="border border-[var(--accent)] text-[var(--accent)] cond text-xs uppercase tracking-widest px-3 py-1.5">Түвшин 4</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      </div>
+    </div>
+
+    <!-- Аппын боломж -->
+    <div class="mt-10 grid grid-cols-2 md:grid-cols-5 gap-px bg-[var(--border)]">
+      <div class="bg-[var(--bg)] p-5">
+        <i class="lucide lucide-mail-check text-[var(--accent)] text-xl"></i>
+        <div class="cond text-sm font-bold mt-2">Google нэвтрэлт</div>
+        <div class="cond text-xs text-[var(--muted)]">Нэг товшилтын OAuth</div>
+      </div>
+      <div class="bg-[var(--bg)] p-5">
+        <i class="lucide lucide-calendar-cog text-[var(--accent)] text-xl"></i>
+        <div class="cond text-sm font-bold mt-2">Насанд тохирох</div>
+        <div class="cond text-xs text-[var(--muted)]">Автомат хөтөлбөр</div>
+      </div>
+      <div class="bg-[var(--bg)] p-5">
+        <i class="lucide lucide-list-checks text-[var(--accent)] text-xl"></i>
+        <div class="cond text-sm font-bold mt-2">Өдөр тутмын дасгал</div>
+        <div class="cond text-xs text-[var(--muted)]">Дасгалжуулагч оноосон</div>
+      </div>
+      <div class="bg-[var(--bg)] p-5">
+        <i class="lucide lucide-trending-up text-[var(--accent)] text-xl"></i>
+        <div class="cond text-sm font-bold mt-2">Түвшний систем</div>
+        <div class="cond text-xs text-[var(--muted)]">XP цуглуул, ахиул</div>
+      </div>
+      <div class="bg-[var(--bg)] p-5">
+        <i class="lucide lucide-users text-[var(--accent)] text-xl"></i>
+        <div class="cond text-sm font-bold mt-2">Олон нийт</div>
+        <div class="cond text-xs text-[var(--muted)]">Студийн жагсаалт</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ГИШҮҮНЧЛЭЛ -->
+<section id="membership" class="relative py-20 lg:py-28 border-b border-[var(--border)]">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="flex items-end justify-between mb-10 flex-wrap gap-4">
+      <div>
+        <div class="section-num mb-3">[ 07 / ГИШҮҮНЧЛЭЛ ]</div>
+        <h2 class="display text-5xl lg:text-7xl">ӨӨРИЙН АМЛАЛТАА СОНГО.</h2>
+      </div>
+      <p class="cond text-base text-[var(--fg-2)] max-w-md">
+        Гурван түвшин. Амлалтаас илүү гэрээгүй. 30 хоногийн урьдчилгаа мэдэгдэлтэйгээр хэдийд ч цуцлаж болно. Бүх төлөвлөгөөнд аппын эрх багтсан.
+      </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-3 gap-px bg-[var(--border)]">
+      <!-- Түвшин 1 -->
+      <div class="bg-[var(--bg)] p-7 card-hover">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-2">ТҮВШИН 01</div>
+        <h3 class="display text-4xl mb-1">FORGE НЭЭЛТТЭЙ</h3>
+        <div class="cond text-sm text-[var(--muted)] mb-6">Нээлттэй заалны эрх</div>
+        <div class="display text-5xl mb-1">₮290<span class="text-lg text-[var(--muted)]">к/сар</span></div>
+        <div class="cond text-xs text-[var(--muted)] mb-6">сар бүр төлөх · амлалтгүй</div>
+        <ul class="space-y-2 cond text-sm mb-6">
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Хязгааргүй нээлттэй заал 06:00–23:00</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Гишүүний апп + дасгал бүртгэл</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Сар бүрийн InBody сканнер</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Стандарт тоног төхөөрөмж</li>
+          <li class="flex gap-2 text-[var(--muted)]"><i class="lucide lucide-x mt-0.5"></i>Дасгалжуулагчийн хичээл</li>
+          <li class="flex gap-2 text-[var(--muted)]"><i class="lucide lucide-x mt-0.5"></i>Хувийн хөтөлбөр</li>
+        </ul>
+        <a href="#trial" class="block btn-ghost text-center py-3 cond text-sm font-bold uppercase tracking-widest">Нээлттэй сонгох</a>
+      </div>
+
+      <!-- Түвшин 2 -->
+      <div class="bg-[var(--bg)] p-7 card-hover relative border-y-2 border-[var(--accent)]">
+        <div class="absolute top-0 right-0 bg-[var(--accent)] text-black px-3 py-1 cond text-[10px] uppercase tracking-widest font-bold">Хамгийн олон сонгосон</div>
+        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-2">ТҮВШИН 02</div>
+        <h3 class="display text-4xl mb-1">FORGE ДАСГАЛЖУУЛСАН</h3>
+        <div class="cond text-sm text-[var(--muted)] mb-6">Дасгалжуулагчтай бүлгэм</div>
+        <div class="display text-5xl mb-1">₮590<span class="text-lg text-[var(--muted)]">к/сар</span></div>
+        <div class="cond text-xs text-[var(--muted)] mb-6">сар бүр төлөх · 3 сарын амлалт</div>
+        <ul class="space-y-2 cond text-sm mb-6">
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Forge Нээлттэйн бүх зүйл</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>7 хоногт 3 дасгалжуулагчтай хичээл</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Хувийн 12 долоо хоногийн хөтөлбөр</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>2 долоо хоног бүр 1:1 дасгалжуулагчтай уулзах</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Тэжээлийн удирдамж (PN L1)</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Гишүүдийн арга хэмжээ + семинар</li>
+        </ul>
+        <a href="#trial" class="block btn-primary text-center py-3 cond text-sm font-bold uppercase tracking-widest">Дасгалжуулсан сонгох</a>
+      </div>
+
+      <!-- Түвшин 3 -->
+      <div class="bg-[var(--bg)] p-7 card-hover">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)] mb-2">ТҮВШИН 03</div>
+        <h3 class="display text-4xl mb-1">FORGE ШИЛДЭГ</h3>
+        <div class="cond text-sm text-[var(--muted)] mb-6">1:1 хувийн дасгалжуулалт</div>
+        <div class="display text-5xl mb-1">₮1.2<span class="text-lg text-[var(--muted)]">с/сар</span></div>
+        <div class="cond text-xs text-[var(--muted)] mb-6">сар бүр төлөх · 6 сарын амлалт</div>
+        <ul class="space-y-2 cond text-sm mb-6">
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Forge Дасгалжуулсаны бүх зүйл</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>7 хоногт 3 хувийн 1:1 хичээл</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Хувийн үечилсэн хөтөлбөр</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>7 хоног бүр InBody + DEXA сканнер</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>PN L2 хувийн тэжээлийн төлөвлөгөө</li>
+          <li class="flex gap-2"><i class="lucide lucide-check text-[var(--accent)] mt-0.5"></i>Тэргүүн ээлжийн захиалга + 24ц эрх</li>
+        </ul>
+        <a href="#trial" class="block btn-ghost text-center py-3 cond text-sm font-bold uppercase tracking-widest">Шилдэг сонгох</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ҮНЭГҮЙ ХИЧЭЭЛ -->
+<section id="trial" class="relative py-24 lg:py-32 border-b border-[var(--border)] overflow-hidden">
+  <div class="absolute inset-0 bg-grid opacity-50"></div>
+  <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[800px] h-[800px] rounded-full bg-[var(--accent)] opacity-[0.08] blur-[150px]"></div>
+
+  <div class="relative max-w-[1400px] mx-auto px-6 lg:px-10 text-center">
+    <div class="section-num mb-6">[ 08 / ҮНЭГҮЙ ХИЧЭЭЛ ]</div>
+    <h2 class="display text-6xl md:text-8xl lg:text-9xl leading-[0.85] mb-6">
+      ТАНЫ ЭХНИЙ<br>
+      <span class="text-[var(--accent)] accent-glow">ХИЧЭЭЛ</span> ҮНЭГҮЙ.
+    </h2>
+    <p class="cond text-xl text-[var(--fg-2)] max-w-2xl mx-auto mb-10">
+      Т5+ дасгалжуулагчтай 90 минутын эхний үнэлгээ. Хөдөлгөөний шинжилгээ, суурь өргөлт, биеийн бүрэлдэхүүн, зам оноох. Ямар ч үүрэггүй. Сард зөвхөн 24 үнэгүй байр бий.
+    </p>
+
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-3xl mx-auto mb-10">
+      <div class="border border-[var(--border-2)] p-4">
+        <div class="display text-3xl text-[var(--accent)]">90</div>
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Минут</div>
+      </div>
+      <div class="border border-[var(--border-2)] p-4">
+        <div class="display text-3xl text-[var(--accent)]">Т5+</div>
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Дасгалжуулагч</div>
+      </div>
+      <div class="border border-[var(--border-2)] p-4">
+        <div class="display text-3xl text-[var(--accent)]">14</div>
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Үзүүлэлт хянасан</div>
+      </div>
+      <div class="border border-[var(--border-2)] p-4">
+        <div class="display text-3xl text-[var(--accent)]">₮0</div>
+        <div class="cond text-xs uppercase tracking-widest text-[var(--muted)]">Үнэ</div>
+      </div>
+    </div>
+
+    <form class="max-w-2xl mx-auto border border-[var(--border-2)] bg-[var(--bg-2)] p-6" onsubmit="bookTrial(event)">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
+        <div class="text-left">
+          <label class="cond text-xs uppercase tracking-widest text-[var(--muted)] block mb-1">Бүтэн нэр</label>
+          <input type="text" required class="w-full bg-transparent border-b border-[var(--border-2)] focus:border-[var(--accent)] outline-none py-2 cond text-base" placeholder="Таны нэр">
+        </div>
+        <div class="text-left">
+          <label class="cond text-xs uppercase tracking-widest text-[var(--muted)] block mb-1">Утас</label>
+          <input type="tel" required class="w-full bg-transparent border-b border-[var(--border-2)] focus:border-[var(--accent)] outline-none py-2 cond text-base" placeholder="+976">
+        </div>
+        <div class="text-left">
+          <label class="cond text-xs uppercase tracking-widest text-[var(--muted)] block mb-1">Нас</label>
+          <input type="number" required min="14" max="90" class="w-full bg-transparent border-b border-[var(--border-2)] focus:border-[var(--accent)] outline-none py-2 cond text-base" placeholder="28">
+        </div>
+        <div class="text-left">
+          <label class="cond text-xs uppercase tracking-widest text-[var(--muted)] block mb-1">Зорилго</label>
+          <select class="w-full bg-transparent border-b border-[var(--border-2)] focus:border-[var(--accent)] outline-none py-2 cond text-base text-[var(--fg-2)]">
+            <option value="" class="bg-[var(--bg)]">Зорилго сонгох</option>
+            <option class="bg-[var(--bg)]">Булчингийн өсөлт</option>
+            <option class="bg-[var(--bg)]">Тос шатаах</option>
+            <option class="bg-[var(--bg)]">Ерөнхий эрүүл мэнд</option>
+            <option class="bg-[var(--bg)]">Тамирчны гүйцэтгэл</option>
+          </select>
+        </div>
+      </div>
+      <button type="submit" class="w-full btn-primary py-4 cond text-sm font-bold uppercase tracking-widest inline-flex items-center justify-center gap-3">
+        Үнэгүй хичээлийн байр авах
+        <i class="lucide lucide-arrow-right"></i>
+      </button>
+      <div class="mono text-xs text-[var(--muted)] mt-3">Энэ сард 24 байрны 8 нь үлдсэн</div>
+    </form>
+  </div>
+</section>
+
+<!-- ФУТЕР -->
+<footer class="bg-[var(--bg-2)] pt-16 pb-8">
+  <div class="max-w-[1600px] mx-auto px-6 lg:px-10">
+    <div class="grid grid-cols-12 gap-8 mb-12">
+      <div class="col-span-12 lg:col-span-4">
+        <div class="display text-5xl mb-3">FORGE<span class="text-[var(--accent)]">.</span></div>
+        <p class="cond text-base text-[var(--fg-2)] max-w-sm mb-6">
+          Хүчний студи. Улаанбаатарт бүтээгдсэн. Дэлхийд зориулсан. Хатуу чанартай тамирчид маргаашгүй болдог газар.
+        </p>
+        <div class="space-y-1 cond text-sm text-[var(--muted)]">
+          <div>Сүхбаатар дүүрэг, Энхтайвны өргөн чөлөө 21</div>
+          <div>Улаанбаатар 14200, Монгол</div>
+          <div>+976 7700-1234</div>
+          <div class="text-[var(--accent)]">train@forge.studio</div>
+        </div>
+      </div>
+      <div class="col-span-6 lg:col-span-2">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-4">Студи</div>
+        <ul class="space-y-2 cond text-sm text-[var(--fg-2)]">
+          <li><a href="#manifesto" class="hover:text-[var(--accent)] transition">Манифест</a></li>
+          <li><a href="#coaches" class="hover:text-[var(--accent)] transition">Дасгалжуулагчид</a></li>
+          <li><a href="#stories" class="hover:text-[var(--accent)] transition">Түүхүүд</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Ажлын байр</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Хэвлэл</a></li>
+        </ul>
+      </div>
+      <div class="col-span-6 lg:col-span-2">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-4">Дасгал</div>
+        <ul class="space-y-2 cond text-sm text-[var(--fg-2)]">
+          <li><a href="#curriculum" class="hover:text-[var(--accent)] transition">Гипертрофи</a></li>
+          <li><a href="#curriculum" class="hover:text-[var(--accent)] transition">Шред</a></li>
+          <li><a href="#curriculum" class="hover:text-[var(--accent)] transition">Суурь</a></li>
+          <li><a href="#membership" class="hover:text-[var(--accent)] transition">Гишүүнчлэл</a></li>
+          <li><a href="#trial" class="hover:text-[var(--accent)] transition">Үнэгүй хичээл</a></li>
+        </ul>
+      </div>
+      <div class="col-span-6 lg:col-span-2">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-4">Апп</div>
+        <ul class="space-y-2 cond text-sm text-[var(--fg-2)]">
+          <li><a href="#dashboard" class="hover:text-[var(--accent)] transition">Гишүүний App</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">iOS</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Android</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Веб App</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Тусламж</a></li>
+        </ul>
+      </div>
+      <div class="col-span-6 lg:col-span-2">
+        <div class="cond text-xs uppercase tracking-widest text-[var(--accent)] mb-4">Холбоо</div>
+        <ul class="space-y-2 cond text-sm text-[var(--fg-2)]">
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Instagram</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">YouTube</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">TikTok</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Мэдээлэл</a></li>
+          <li><a href="#" class="hover:text-[var(--accent)] transition">Discord</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="border-t border-[var(--border)] pt-6 flex flex-wrap items-center justify-between gap-4">
+      <div class="mono text-xs text-[var(--muted)]">
+        © 2025 FORGE STUDIO LLC. БҮХ ЭРХ ХУУЛЬГААР ХАМГААЛАГДСАН. FORGE-Д БҮТЭЭГДЭВ.
+      </div>
+      <div class="flex items-center gap-4 mono text-xs text-[var(--muted)]">
+        <a href="#" class="hover:text-[var(--accent)]">Нууцлал</a>
+        <a href="#" class="hover:text-[var(--accent)]">Нөхцөл</a>
+        <a href="#" class="hover:text-[var(--accent)]">Күүки</a>
+        <span>·</span>
+        <span>v2.4.1</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- МЭДЭГДЭЛ -->
+<div id="toast" class="toast fixed bottom-6 right-6 z-[200] bg-[var(--bg-3)] border border-[var(--accent)] px-5 py-3 flex items-center gap-3 max-w-sm">
+  <i class="lucide lucide-check-circle text-[var(--accent)] text-xl"></i>
+  <div>
+    <div class="cond text-sm font-bold" id="toast-title">Амжилттай</div>
+    <div class="cond text-xs text-[var(--muted)]" id="toast-msg">Үйлдэл гүйцэтгэгдлээ</div>
+  </div>
+</div>
+
+<script>
+  // Тооны тоолуур
+  function animateCounter(el) {
+    const target = parseInt(el.dataset.target);
+    const duration = 2000;
+    const start = performance.now();
+    function update(now) {
+      const progress = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - progress, 3);
+      el.textContent = Math.floor(eased * target).toLocaleString();
+      if (progress < 1) requestAnimationFrame(update);
+    }
+    requestAnimationFrame(update);
+  }
+
+  const counters = document.querySelectorAll('.stat-num[data-target]');
+  const counterObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        animateCounter(e.target);
+        counterObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.4 });
+  counters.forEach(c => counterObserver.observe(c));
+
+  // Скролл харуулах
+  const revealObserver = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        revealObserver.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+  // Дашбоардын төлөв
+  const state = {
+    loggedIn: false,
+    age: 28,
+    track: 'ГИПЕРТРОФИ',
+    level: 4,
+    xp: 1450,
+    xpForNext: 2000,
+    streak: 12,
+    exercises: [
+      { id: 1, name: 'Штангтай овоо өргөх', sets: '5×5', detail: '100кг · RPE 8', xp: 40, done: false },
+      { id: 2, name: 'Толгой дээр өргөх', sets: '3×6', detail: '60кг · RPE 7', xp: 30, done: false },
+      { id: 3, name: 'Налуу DB өргөх', sets: '3×10', detail: '32кг×2 · RPE 8', xp: 25, done: false },
+      { id: 4, name: 'Кабельтай нугалах', sets: '3×12', detail: '20кг · RPE 9', xp: 20, done: false },
+      { id: 5, name: 'Гурван толгой доош шахах', sets: '4×15', detail: '35кг · RPE 9', xp: 20, done: false },
+    ],
+    habits: {
+      'Дасгал':    [true, true, false, true, true, false, true],
+      '7ц+ унтах':[true, false, true, true, true, true, false],
+      '3Л Ус':     [true, true, true, true, true, true, true],
+      'Уураг':     [true, true, true, false, true, true, true],
+      '8к алхах': [false, true, true, true, false, true, true],
+    }
+  };
+
+  const onboardingState = document.getElementById('onboarding-state');
+  const ageState = document.getElementById('age-state');
+  const dashState = document.getElementById('dash-state');
+
+  // Google нэвтрэх
+  document.getElementById('google-login-btn').addEventListener('click', () => {
+    showToast('Google холбогдлоо', 'member@forge.app-ээр нэвтэрлээ');
+    setTimeout(() => {
+      onboardingState.classList.add('hidden');
+      ageState.classList.remove('hidden');
+    }, 600);
+  });
+
+  // Насны слайдер
+  const ageSlider = document.getElementById('age-slider');
+  const ageDisplay = document.getElementById('age-display');
+  ageSlider.addEventListener('input', (e) => {
+    const v = parseInt(e.target.value);
+    ageDisplay.textContent = v;
+    state.age = v;
+    document.querySelectorAll('.age-band').forEach(band => {
+      const min = parseInt(band.dataset.min);
+      const max = parseInt(band.dataset.max);
+      if (v >= min && v <= max) {
+        band.style.borderColor = 'var(--accent)';
+        band.style.background = 'rgba(255,77,0,0.05)';
+      } else {
+        band.style.borderColor = '';
+        band.style.background = '';
+      }
+    });
+  });
+  ageSlider.dispatchEvent(new Event('input'));
+
+  // Зам оноох
+  document.getElementById('assign-track-btn').addEventListener('click', () => {
+    let track;
+    if (state.age < 18) track = 'СУУРЬ';
+    else if (state.age < 26) track = 'ГИПЕРТРОФИ';
+    else if (state.age < 40) track = 'ГИПЕРТРОФИ';
+    else if (state.age < 56) track = 'СУУРЬ+';
+    else track = 'СУУРЬ';
+    state.track = track;
+
+    document.getElementById('sidebar-track').textContent = track;
+    document.getElementById('topbar-track').textContent = track;
+    document.getElementById('topbar-age').textContent = state.age;
+    document.getElementById('profile-age').textContent = state.age;
+    document.getElementById('profile-track').textContent = track;
+
+    showToast('Зам оноогдлоо', `${track} зам — ${state.age} насанд тохирууллаа`);
+    setTimeout(() => {
+      ageState.classList.add('hidden');
+      dashState.classList.remove('hidden');
+      state.loggedIn = true;
+      renderExercises();
+      renderHabits();
+      renderAchievements();
+      renderVolumeChart();
+      renderFreqChart();
+    }, 600);
+  });
+
+  // Гарах
+  function logout() {
+    state.loggedIn = false;
+    dashState.classList.add('hidden');
+    ageState.classList.add('hidden');
+    onboardingState.classList.remove('hidden');
+    showToast('Гарлаа', 'Сессийг дуусгалаа');
+  }
+  document.getElementById('logout-btn').addEventListener('click', logout);
+  document.getElementById('logout-btn-2').addEventListener('click', logout);
+
+  // Дашбоардын навигаци
+  document.querySelectorAll('.dash-nav-item').forEach(item => {
+    item.addEventListener('click', () => {
+      const view = item.dataset.view;
+      document.querySelectorAll('.dash-nav-item').forEach(n => n.classList.remove('active'));
+      item.classList.add('active');
+      document.querySelectorAll('.dash-view').forEach(v => v.classList.add('hidden'));
+      const target = document.querySelector(`.dash-view[data-view="${view}"]`);
+      if (target) target.classList.remove('hidden');
+      document.getElementById('view-breadcrumb').textContent = `FORGE / ${view.toUpperCase()}`;
+      const titles = {
+        home: 'Тавтай морил, Гишүүн ээ.',
+        dashboard: 'Гүйцэтгэлийн дашбоард.',
+        habits: 'Өдөр тутмын хэвшил.',
+        statistics: 'Дасгалын статистик.',
+        achievements: 'Медаль болон амжилт.',
+        settings: 'Бүртгэлийн тохиргоо.',
+        profile: 'Гишүүний профайл.'
+      };
+      document.getElementById('view-title').textContent = titles[view] || 'Тавтай морил, Гишүүн ээ.';
+    });
+  });
+
+  // Дасгалын жагсаалт
+  function renderExercises() {
+    const list = document.getElementById('exercise-list');
+    list.innerHTML = state.exercises.map(ex => `
+      <div class="exercise-item ${ex.done ? 'done' : ''} flex items-center gap-4 px-5 py-4 border-b border-[var(--border)] hover:bg-[var(--bg-2)] cursor-pointer" data-id="${ex.id}">
+        <div class="check-box ${ex.done ? 'checked' : ''} w-6 h-6 border-2 border-[var(--border-2)] flex items-center justify-center cursor-pointer">
+          <svg class="w-4 h-4 opacity-0" viewBox="0 0 24 24" fill="none" stroke="black" stroke-width="3"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <div class="flex-1">
+          <div class="ex-name cond text-base font-bold">${ex.name}</div>
+          <div class="mono text-xs text-[var(--muted)]">${ex.sets} · ${ex.detail}</div>
+        </div>
+        <div class="text-right">
+          <div class="display text-lg text-[var(--accent)]">+${ex.xp}</div>
+          <div class="cond text-[10px] uppercase text-[var(--muted)]">XP</div>
+        </div>
+      </div>
+    `).join('');
+
+    list.querySelectorAll('.exercise-item').forEach(el => {
+      el.addEventListener('click', () => {
+        const id = parseInt(el.dataset.id);
+        const ex = state.exercises.find(e => e.id === id);
+        if (!ex.done) {
+          ex.done = true;
+          state.xp += ex.xp;
+          checkLevelUp();
+        } else {
+          ex.done = false;
+          state.xp -= ex.xp;
+        }
+        renderExercises();
+        updateXP();
+      });
+    });
+  }
+
+  function checkLevelUp() {
+    while (state.xp >= state.xpForNext) {
+      state.xp -= state.xpForNext;
+      state.level += 1;
+      state.xpForNext = Math.floor(state.xpForNext * 1.3);
+      showToast(`ТҮВШИН АХИВ! → Түвшин ${state.level}`, 'Та шинэ Forge түвшинд хүрлээ');
+    }
+  }
+
+  function updateXP() {
+    const pct = (state.xp / state.xpForNext) * 100;
+    document.getElementById('home-xp').textContent = state.xp;
+    document.getElementById('home-xp-bar').style.width = pct + '%';
+    document.getElementById('home-level').textContent = state.level;
+    document.getElementById('sidebar-level').textContent = state.level;
+    document.getElementById('sidebar-xp').textContent = state.xp;
+    document.getElementById('sidebar-xp-bar').style.width = pct + '%';
+    document.getElementById('profile-level').textContent = state.level;
+  }
+
+  // Хэвшил
+  function renderHabits() {
+    const grid = document.getElementById('habits-grid');
+    const days = ['Д', 'М', 'Л', 'П', 'Б', 'Б', 'Н'];
+    let html = `<div class="grid grid-cols-8 gap-1.5 mb-2">
+      <div></div>
+      ${days.map(d => `<div class="mono text-xs text-[var(--muted)] text-center">${d}</div>`).join('')}
+    </div>`;
+    Object.entries(state.habits).forEach(([name, days]) => {
+      html += `<div class="grid grid-cols-8 gap-1.5 mb-2 items-center">
+        <div class="cond text-sm font-bold pr-2">${name}</div>
+        ${days.map((d, i) => `<div class="habit-cell ${d ? 'done' : ''} aspect-square border border-[var(--border-2)] flex items-center justify-center" data-habit="${name}" data-day="${i}">
+          ${d ? '<i class="lucide lucide-check text-black text-sm"></i>' : ''}
+        </div>`).join('')}
+      </div>`;
+    });
+    grid.innerHTML = html;
+
+    grid.querySelectorAll('.habit-cell').forEach(cell => {
+      cell.addEventListener('click', () => {
+        const h = cell.dataset.habit;
+        const d = parseInt(cell.dataset.day);
+        state.habits[h][d] = !state.habits[h][d];
+        renderHabits();
+        updateHabitCompletion();
+      });
+    });
+    updateHabitCompletion();
+  }
+
+  function updateHabitCompletion() {
+    let total = 0, done = 0;
+    Object.values(state.habits).forEach(days => {
+      days.forEach(d => { total++; if (d) done++; });
+    });
+    document.getElementById('habit-completion').textContent = Math.round((done/total)*100);
+  }
+
+  // Амжилт
+  function renderAchievements() {
+    const achievements = [
+      { name: 'Эхний давталт', desc: 'Эхний хичээлээ дуусгах', icon: 'dumbbell', unlocked: true },
+      { name: '10 Хичээл', desc: 'Нийт 10 хичээл', icon: 'check-circle', unlocked: true },
+      { name: '7-Хоногийн дараалал', desc: '7 хоног дарааллан дасгал хийх', icon: 'flame', unlocked: true },
+      { name: '100т Өргөсөн', desc: 'Нийт 100 тонн өргөх', icon: 'layers', unlocked: true },
+      { name: 'Эхний PR', desc: 'Хувийн дээд амжилт тогтоох', icon: 'trophy', unlocked: true },
+      { name: 'Түвшин 4', desc: 'Forge Түвшин 4-т хүрэх', icon: 'star', unlocked: true },
+      { name: 'Хэвшлийн баатар', desc: 'Бүх хэвшлийг 7 хоног дуусгах', icon: 'target', unlocked: true },
+      { name: 'Өглөөний шувуу', desc: '07:00-аас өмнө 5 удаа дасгал хийх', icon: 'sunrise', unlocked: true },
+      { name: '21-Хоног FORGE', desc: '21 хоног дараалан дасгал хийх', icon: 'flame', unlocked: false },
+      { name: 'Зуулагч', desc: 'Нийт 100 хичээл', icon: 'shield', unlocked: false },
+      { name: 'Тоннаж титан', desc: '500 тонн өргөх', icon: 'mountain', unlocked: false },
+      { name: 'Төмөр Forge', desc: 'Forge Түвшин 5-д хүрэх', icon: 'anvil', unlocked: false },
+    ];
+    const grid = document.getElementById('achievements-grid');
+    grid.innerHTML = achievements.map(a => `
+      <div class="ach-card ${a.unlocked ? 'unlocked' : 'locked'} border border-[var(--border-2)] p-4 text-center">
+        <div class="w-12 h-12 mx-auto rounded-full ${a.unlocked ? 'bg-[var(--accent)]' : 'bg-[var(--bg-3)]'} flex items-center justify-center mb-3">
+          <i class="lucide lucide-${a.icon} ${a.unlocked ? 'text-black' : 'text-[var(--muted)]'} text-xl"></i>
+        </div>
+        <div class="cond text-sm font-bold">${a.name}</div>
+        <div class="cond text-[10px] text-[var(--muted)] mt-1">${a.desc}</div>
+        ${a.unlocked ? '<div class="cond text-[9px] uppercase tracking-widest text-[var(--accent)] mt-2">Нээгдсэн</div>' : '<div class="cond text-[9px] uppercase tracking-widest text-[var(--muted)] mt-2">Түгжээтэй</div>'}
+      </div>
+    `).join('');
+  }
+
+  // Графикууд
+  function renderVolumeChart() {
+    const data = [12, 14, 13, 16, 18, 17, 19, 22];
+    const max = Math.max(...data);
+    const chart = document.getElementById('volume-chart');
+    chart.innerHTML = data.map((v, i) => {
+      const h = (v / max) * 100;
+      const isLast = i === data.length - 1;
+      return `<div class="flex-1 flex flex-col items-center gap-2">
+        <div class="mono text-[10px] ${isLast ? 'text-[var(--accent)] font-bold' : 'text-[var(--muted)]'}">${v}т</div>
+        <div class="w-full bar-fill ${isLast ? 'bg-[var(--accent)]' : 'bg-[var(--border-2)]'}" style="height: ${h}%"></div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderFreqChart() {
+    const data = [4, 5, 4, 6, 5, 6, 5, 6];
+    const max = Math.max(...data);
+    const chart = document.getElementById('freq-chart');
+    chart.innerHTML = data.map((v, i) => {
+      const h = (v / max) * 100;
+      const isLast = i === data.length - 1;
+      return `<div class="flex-1 flex flex-col items-center gap-2">
+        <div class="w-full bar-fill ${isLast ? 'bg-[var(--accent)]' : 'bg-[var(--border-2)]'}" style="height: ${h}%"></div>
+        <div class="mono text-[10px] ${isLast ? 'text-[var(--accent)] font-bold' : 'text-[var(--muted)]'}">${v}</div>
+        <div class="cond text-[10px] text-[var(--muted)]">${i+1}Д</div>
+      </div>`;
+    }).join('');
+  }
+
+  // Мэдэгдэл
+  let toastTimer;
+  function showToast(title, msg) {
+    document.getElementById('toast-title').textContent = title;
+    document.getElementById('toast-msg').textContent = msg;
+    const toast = document.getElementById('toast');
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 3500);
+  }
+
+  // Үнэгүй хичээлийн форм
+  function bookTrial(e) {
+    e.preventDefault();
+    showToast('Хичээл захиалгалаа', 'Баталгаажуулалтыг имэйлээ шалгана уу');
+    e.target.reset();
+  }
+
+  // Хичээл эхлүүлэх
+  document.getElementById('start-workout-btn').addEventListener('click', () => {
+    showToast('Хичээл эхэллээ', 'Өнөөдөр: Бөөн — Хүнд. Дасгалуудыг дарж бүртгээрэй.');
+    document.getElementById('exercise-list').scrollIntoView({ behavior: 'smooth', block: 'center' });
+  });
+
+  // Цэсний скролл
+  document.querySelectorAll('a[href^="#"]').forEach(a => {
+    a.addEventListener('click', (e) => {
+      const id = a.getAttribute('href');
+      if (id.length > 1) {
+        const target = document.querySelector(id);
+        if (target) {
+          e.preventDefault();
+          window.scrollTo({ top: target.offsetTop - 60, behavior: 'smooth' });
+        }
+      }
+    });
+  });
+
+  // Эхлүүлэх
+  renderExercises();
+  renderHabits();
+  renderAchievements();
+  renderVolumeChart();
+  renderFreqChart();
+</script>
+
+</body>
+</html>
+  </body>
+</html>
